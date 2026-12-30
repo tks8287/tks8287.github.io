@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マンガ制作ツール集</title>
+  <style>
+    /* ==========================================================================
+       カラー変数・基本設定（落ち着いた設定資料集風テーマ）
+       色を変えたい場合はここを編集すると全体に反映されます
+       ========================================================================== */
+    :root {
+      --bg-paper: #f7f4ee;       /* 紙色背景 */
+      --bg-card: #ffffff;        /* 白カード */
+      --bg-card-soon: #f3f0e9;   /* 準備中カードの背景 */
+      --text-ink: #262320;       /* インク色（メイン文字） */
+      --text-sub: #5c564f;       /* サブ文字 */
+      --text-muted: #8c847a;     /* 薄い文字 */
+      --border: #dfd9ce;         /* 罫線 */
+      --accent: #4f46e5;         /* アクセント色（インディゴ） */
+      --accent-hover: #4338ca;   /* ボタンホバー時 */
+      --accent-soft: #eef2ff;    /* アクセントの薄い背景 */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 2px 6px rgba(38, 35, 32, 0.05);
+      --shadow-md: 0 8px 20px rgba(38, 35, 32, 0.09);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 共通コンテナ */
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       ヘッダー
+       ========================================================================== */
+    .site-header {
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--text-ink);
+      padding: 36px 0 28px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .header-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-ink);
+      line-height: 1.25;
+    }
+
+    .site-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* ==========================================================================
+       メインコンテンツ
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding: 28px 0 56px;
+    }
+
+    /* 注意書きバナー */
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 32px;
+      font-size: 13px;
+      color: var(--text-sub);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notice-banner p {
+      margin: 0;
+    }
+
+    /* セクション見出し */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-ink);
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ツールカード一覧（レスポンシブグリッド）
+       ========================================================================== */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .tool-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #c8c0b2;
+    }
+
+    /* カード上部（アイコン＋バッジ） */
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* ステータスバッジ */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(79, 70, 229, 0.25);
+    }
+
+    .badge-soon {
+      background-color: #e9e4da;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-ink);
+      line-height: 1.35;
+    }
+
+    .card-desc {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      flex: 1;
+    }
+
+    /* アクションボタン */
+    .card-footer {
+      margin-top: auto;
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-open:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-open:focus-visible {
+      outline: 3px solid rgba(79, 70, 229, 0.35);
+      outline-offset: 2px;
+    }
+
+    /* 準備中カード（薄めのデザイン・クリック不可） */
+    .tool-card.is-soon {
+      background-color: var(--bg-card-soon);
+      border-style: dashed;
+      box-shadow: none;
+      opacity: 0.78;
+    }
+
+    .tool-card.is-soon:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+    }
+
+    .tool-card.is-soon .card-icon {
+      background-color: #e6e1d7;
+      color: var(--text-muted);
+    }
+
+    .tool-card.is-soon .card-title {
+      color: var(--text-sub);
+    }
+
+    .btn-soon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background-color: #e6e1d7;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: not-allowed;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       フッター
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-card);
+      padding: 20px 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .site-footer p {
+      margin: 0;
+    }
+
+    /* モバイル微調整 */
+    @media (max-width: 600px) {
+      .site-header {
+        padding: 24px 0 20px;
+      }
+
+      .main-content {
+        padding: 20px 0 40px;
+      }
+
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ヘッダー
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <span class="header-eyebrow">Local Manga Creation Portal</span>
+      <h1 class="site-title">マンガ制作ツール集</h1>
+      <p class="site-subtitle">創作・設定管理のローカルツールポータル</p>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       メインコンテンツ
+       ======================================================================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- 注意書きバナー -->
+      <aside class="notice-banner" aria-label="データ保存に関する注意書き">
+        <p>※各ツールに入力したデータや画像は、お使いのブラウザ内（localStorage）に自動保存されます。別端末への移行やバックアップには、各ツール内のJSON出力 / 読込をご利用ください。</p>
+      </aside>
+
+      <!-- セクション見出し -->
+      <div class="section-head">
+        <h2 class="section-title">ツール一覧</h2>
+        <span class="section-count" id="tool-count">公開中 1 / 全 4</span>
+      </div>
+
+      <!-- ====================================================================
+           ツールカードグリッド
+           ★ 新しいツールを追加したい場合は、下の <article class="tool-card"> ブロックを
+             コピー＆ペーストして、タイトル・説明・href（リンク先）を書き換えてください。
+           ★ 準備中カードを「公開中」にする手順：
+             1. class="tool-card is-soon" の「is-soon」を削除する
+             2. badge-soon → badge-active に変え、文字を「公開中」にする
+             3. <span class="btn-soon">準備中</span> を <a href="./ファイル名.html" class="btn-open">開く →</a> に差し替える
+           ==================================================================== -->
+      <div class="tool-grid" id="tool-grid">
+
+        <!-- 1. 登場人物・設定管理シート（公開中） -->
+        <article class="tool-card" data-status="active">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+            </div>
+            <span class="badge badge-active">公開中</span>
+          </div>
+          <h3 class="card-title">登場人物・設定管理シート</h3>
+          <p class="card-desc">キャラ画像（複数枚）、基本情報、ステータス、衣装配色、スキル分類色分けを管理できる設定資料集。</p>
+          <div class="card-footer">
+            <!-- リンク先は同じフォルダ内の HTML ファイル名に合わせて変更してください -->
+            <a href="./manga-character-sheet.html" class="btn-open">開く →</a>
+          </div>
+        </article>
+
+        <!-- 2. 世界観・地名辞典（準備中） -->
+        <article class="tool-card is-soon" data-status="soon" aria-disabled="true">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+              </svg>
+            </div>
+            <span class="badge badge-soon">準備中</span>
+          </div>
+          <h3 class="card-title">世界観・地名辞典</h3>
+          <p class="card-desc">国・都市・ダンジョン・組織などの設定や地理メモ、参考画像をまとめて整理できるツールを予定しています。</p>
+          <div class="card-footer">
+            <span class="btn-soon">準備中</span>
+          </div>
+        </article>
+
+        <!-- 3. 年表・ストーリー構成（準備中） -->
+        <article class="tool-card is-soon" data-status="soon" aria-disabled="true">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </div>
+            <span class="badge badge-soon">準備中</span>
+          </div>
+          <h3 class="card-title">年表・ストーリー構成</h3>
+          <p class="card-desc">作中の歴史年表やエピソード順、伏線の回収状況を時系列で確認・管理できるツールを予定しています。</p>
+          <div class="card-footer">
+            <span class="btn-soon">準備中</span>
+          </div>
+        </article>
+
+        <!-- 4. 用語・スキル一覧（準備中） -->
+        <article class="tool-card is-soon" data-status="soon" aria-disabled="true">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <span class="badge badge-soon">準備中</span>
+          </div>
+          <h3 class="card-title">用語・スキル一覧</h3>
+          <p class="card-desc">作品独自の用語、魔法体系、アイテム・能力のルールを五十音順や分類別に引ける辞典ツールを予定しています。</p>
+          <div class="card-footer">
+            <span class="btn-soon">準備中</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       フッター
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>マンガ制作ツール集 — ローカル動作・単一HTMLツール集</p>
+    </div>
+  </footer>
+
+  <!-- 少量のJS：カード数（公開中 / 全件）を自動で集計して見出しに表示 -->
+  <script>
+    (function () {
+      'use strict';
+      const grid = document.getElementById('tool-grid');
+      const countEl = document.getElementById('tool-count');
+      if (!grid || !countEl) return;
+
+      const total = grid.querySelectorAll('.tool-card').length;
+      const active = grid.querySelectorAll('.tool-card[data-status="active"]').length;
+      countEl.textContent = '公開中 ' + active + ' / 全 ' + total;
+    })();
+  </script>
+</body>
+</html>
