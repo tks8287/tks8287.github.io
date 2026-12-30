@@ -210,9 +210,9 @@
     }
 
     .badge-active {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(79, 70, 229, 0.25);
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
     }
 
     .badge-soon {
@@ -330,6 +330,20 @@
       }
 
       .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 600px) {
+      .site-header {
+        padding: 24px 0 20px;
+      }
+
+      .main-content {
+        padding: 20px 0 40px;
+      }
+
+      .tool-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -343,7 +357,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <span class="header-eyebrow">Local Manga Creation Portal</span>
-      <h1 class="site-title">マンガ制作ツール集</h1>
+      <h1 class="site-title">マンガ制作・設定管理ポータル</h1>
       <p class="site-subtitle">創作・設定管理のローカルツールポータル</p>
     </div>
   </header>
@@ -362,21 +376,17 @@
       <!-- セクション見出し -->
       <div class="section-head">
         <h2 class="section-title">ツール一覧</h2>
-        <span class="section-count" id="tool-count">公開中 1 / 全 4</span>
+        <span class="section-count" id="tool-count">公開中 2 / 全 2</span>
       </div>
 
       <!-- ====================================================================
-           ツールカードグリッド
+           ツールカードグリッド（2カラム）
            ★ 新しいツールを追加したい場合は、下の <article class="tool-card"> ブロックを
              コピー＆ペーストして、タイトル・説明・href（リンク先）を書き換えてください。
-           ★ 準備中カードを「公開中」にする手順：
-             1. class="tool-card is-soon" の「is-soon」を削除する
-             2. badge-soon → badge-active に変え、文字を「公開中」にする
-             3. <span class="btn-soon">準備中</span> を <a href="./ファイル名.html" class="btn-open">開く →</a> に差し替える
            ==================================================================== -->
       <div class="tool-grid" id="tool-grid">
 
-        <!-- 1. 登場人物・設定管理シート（公開中） -->
+        <!-- 1. 登場人物・設定管理シート -->
         <article class="tool-card" data-status="active">
           <div class="card-top">
             <div class="card-icon" aria-hidden="true">
@@ -387,61 +397,26 @@
             <span class="badge badge-active">公開中</span>
           </div>
           <h3 class="card-title">登場人物・設定管理シート</h3>
-          <p class="card-desc">キャラ画像（複数枚）、基本情報、ステータス、衣装配色、スキル分類色分けを管理できる設定資料集。</p>
+          <p class="card-desc">キャラクターの画像（複数枚対応）、基本情報、上限なしステータス、衣装・配色、分類別色分けスキルをまとめて管理できるシートです。</p>
           <div class="card-footer">
-            <!-- リンク先は同じフォルダ内の HTML ファイル名に合わせて変更してください -->
             <a href="./manga-character-sheet.html" class="btn-open">開く →</a>
           </div>
         </article>
 
-        <!-- 2. 世界観・地名辞典（準備中） -->
-        <article class="tool-card is-soon" data-status="soon" aria-disabled="true">
-          <div class="card-top">
-            <div class="card-icon" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
-              </svg>
-            </div>
-            <span class="badge badge-soon">準備中</span>
-          </div>
-          <h3 class="card-title">世界観・地名辞典</h3>
-          <p class="card-desc">国・都市・ダンジョン・組織などの設定や地理メモ、参考画像をまとめて整理できるツールを予定しています。</p>
-          <div class="card-footer">
-            <span class="btn-soon">準備中</span>
-          </div>
-        </article>
-
-        <!-- 3. 年表・ストーリー構成（準備中） -->
-        <article class="tool-card is-soon" data-status="soon" aria-disabled="true">
-          <div class="card-top">
-            <div class="card-icon" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-              </svg>
-            </div>
-            <span class="badge badge-soon">準備中</span>
-          </div>
-          <h3 class="card-title">年表・ストーリー構成</h3>
-          <p class="card-desc">作中の歴史年表やエピソード順、伏線の回収状況を時系列で確認・管理できるツールを予定しています。</p>
-          <div class="card-footer">
-            <span class="btn-soon">準備中</span>
-          </div>
-        </article>
-
-        <!-- 4. 用語・スキル一覧（準備中） -->
-        <article class="tool-card is-soon" data-status="soon" aria-disabled="true">
+        <!-- 2. 用語・スキル一覧 -->
+        <article class="tool-card" data-status="active">
           <div class="card-top">
             <div class="card-icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
               </svg>
             </div>
-            <span class="badge badge-soon">準備中</span>
+            <span class="badge badge-active">公開中</span>
           </div>
           <h3 class="card-title">用語・スキル一覧</h3>
-          <p class="card-desc">作品独自の用語、魔法体系、アイテム・能力のルールを五十音順や分類別に引ける辞典ツールを予定しています。</p>
+          <p class="card-desc">スキル・ユニークスキル・魔法・世界観用語などをWikipedia風に整理できる用語集です。[[用語名]] での相互リンクに対応しています。</p>
           <div class="card-footer">
-            <span class="btn-soon">準備中</span>
+            <a href="./glossary.html" class="btn-open">開く →</a>
           </div>
         </article>
 
@@ -454,7 +429,7 @@
        ======================================================================== -->
   <footer class="site-footer">
     <div class="container">
-      <p>マンガ制作ツール集 — ローカル動作・単一HTMLツール集</p>
+      <p>※各ツールで入力したデータは、お使いのブラウザ内（localStorage）に自動保存されます。サーバーへの送信は行われません。バックアップや別端末への移行は、各ツール内の『JSON出力 / 読込』をご利用ください。</p>
     </div>
   </footer>
 
