@@ -107,6 +107,27 @@
       gap: 10px;
     }
 
+    .portal-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #dfd9ce;
+      background-color: #ffffff;
+      color: #262320;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .portal-back-btn:hover {
+      background-color: #f0ece3;
+      border-color: #c8c0b2;
+    }
+
     .brand-icon {
       width: 34px;
       height: 34px;
@@ -1406,6 +1427,10 @@
         display: none !important;
       }
 
+      .portal-back-btn {
+        display: none !important;
+      }
+
       .print-header {
         display: block !important;
       }
@@ -1454,6 +1479,7 @@
     <div class="container header-inner">
       <div class="header-top">
         <div class="brand">
+          <a href="./index.html" class="portal-back-btn no-print">← ポータルに戻る</a>
           <div class="brand-icon">設</div>
           <div>
             <h1 class="brand-title">マンガ登場人物・設定管理ノート</h1>
