@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スキル・用語集｜マンガ制作ツール集</title>
+  <style>
+    /* ==========================================================================
+       カラー変数・基本設定（紙色×インク色・完全オフライン純粋CSS）
+       ========================================================================== */
+    :root {
+      --bg-paper: #f7f4ee;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf8f4;
+      --bg-hover: #f0ece3;
+      --text-ink: #262320;
+      --text-sub: #6b6359;
+      --text-muted: #938b80;
+      --border: #dfd9ce;
+      --border-strong: #c8c0b2;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --missing-link: #b45309;
+      --missing-bg: #fffbeb;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(38, 35, 32, 0.05);
+      --shadow-sm: 0 2px 10px rgba(38, 35, 32, 0.06);
+      --shadow-xl: 0 20px 45px rgba(38, 35, 32, 0.22);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       ボタン・入力フォーム共通
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 4px 7px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 13px;
+      color: var(--text-ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    /* ==========================================================================
+       ヘッダー
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--text-ink);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .portal-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    .portal-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-ink);
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .search-wrap {
+      flex: 1 1 220px;
+      min-width: 180px;
+      position: relative;
+    }
+
+    .search-input {
+      padding-left: 30px;
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-sidebar-toggle {
+      display: none;
+    }
+
+    /* ==========================================================================
+       2カラム メインレイアウト
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* 左サイドバー */
+    .sidebar {
+      position: sticky;
+      top: 74px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+
+    .sidebar-section {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-sub);
+      transition: opacity 0.12s;
+    }
+
+    .cat-chip:hover {
+      opacity: 0.85;
+    }
+
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .index-btn {
+      padding: 3px 2px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    .index-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-ink);
+    }
+
+    .index-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sort-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .sort-btn {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+    }
+
+    .sort-btn.active {
+      background: var(--text-ink);
+      color: #ffffff;
+    }
+
+    .entry-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .entry-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.12s;
+    }
+
+    .entry-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .entry-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(79, 70, 229, 0.3);
+      color: var(--accent);
+    }
+
+    .entry-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .entry-empty {
+      padding: 24px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       右メインペイン（Wikipedia風 記事シート）
+       ========================================================================== */
+    .article-sheet {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 28px 34px;
+      min-height: 540px;
+    }
+
+    .article-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .article-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+    }
+
+    .article-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .article-header {
+      border-bottom: 2px solid var(--text-ink);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .article-kana {
+      margin: 0 0 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .article-title {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 30px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-ink);
+    }
+
+    /* 記事本文＋右フロートInfobox */
+    .article-body::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+
+    .infobox {
+      float: right;
+      width: 270px;
+      margin: 0 0 18px 24px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-size: 12.5px;
+    }
+
+    .infobox-title {
+      background: var(--text-ink);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    .infobox-image {
+      padding: 10px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .infobox-image img {
+      max-width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .infobox-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .infobox-table th,
+    .infobox-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .infobox-table tr:last-child th,
+    .infobox-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .infobox-table th {
+      width: 38%;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: rgba(223, 217, 206, 0.25);
+    }
+
+    .article-lead {
+      margin: 0 0 20px;
+      font-size: 15px;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    /* 目次（TOC） */
+    .toc-box {
+      display: inline-block;
+      min-width: 220px;
+      max-width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 0 0 24px;
+      font-size: 13px;
+    }
+
+    .toc-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      margin: 0 0 6px;
+      color: var(--text-ink);
+    }
+
+    .toc-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-list a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+
+    /* セクション見出し・本文 */
+    .article-section {
+      margin-bottom: 24px;
+      scroll-margin-top: 84px;
+    }
+
+    .article-section h2 {
+      margin: 0 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .article-section-body {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.8;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    /* 内部Wikiリンク [[用語名]] */
+    .wiki-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(79, 70, 229, 0.35);
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      padding: 0;
+      font: inherit;
+    }
+
+    .wiki-link:hover {
+      background: var(--accent-soft);
+      border-bottom-color: var(--accent);
+    }
+
+    .wiki-link-missing {
+      color: var(--missing-link);
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      border-bottom: 1px dashed var(--missing-link);
+      background: var(--missing-bg);
+      padding: 0 3px;
+      border-radius: 3px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .wiki-link-missing::after {
+      content: " +";
+      font-size: 0.8em;
+      opacity: 0.8;
+    }
+
+    .wiki-link-missing:hover {
+      background: #fef3c7;
+    }
+
+    /* 関連用語・バックリンク */
+    .article-footer-box {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .footer-block-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      letter-spacing: 0.04em;
+    }
+
+    .link-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .link-chip.is-missing {
+      border-style: dashed;
+      border-color: var(--missing-link);
+      background: var(--missing-bg);
+      color: var(--missing-link);
+    }
+
+    .empty-article {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-sub);
+    }
+
+    /* ==========================================================================
+       モーダル共通
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(38, 35, 32, 0.52);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog-sm {
+      max-width: 420px;
+    }
+
+    .modal-dialog-md {
+      max-width: 620px;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-footer.space-between {
+      justify-content: space-between;
+    }
+
+    .form-section {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .form-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .form-hint {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.3fr 1.1fr 0.9fr;
+      gap: 10px;
+    }
+
+    .dynamic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dynamic-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-edit-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section-edit-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .img-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .img-preview-box {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .img-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cat-edit-row {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cat-edit-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-picker {
+      width: 36px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(38, 35, 32, 0.25);
+      padding: 0;
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 70;
+      background: var(--text-ink);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* ==========================================================================
+       レスポンシブ
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-sidebar-toggle {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: 380px;
+      }
+
+      .sidebar.mobile-collapsed {
+        display: none;
+      }
+
+      .article-sheet {
+        padding: 20px 18px;
+      }
+
+      .infobox {
+        float: none;
+        width: 100%;
+        margin: 0 0 18px 0;
+      }
+
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       印刷用スタイル
+       ========================================================================== */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        max-width: none !important;
+      }
+
+      .article-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .wiki-link {
+        color: #262320 !important;
+        border-bottom: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ヘッダー
+       ======================================================================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="./index.html" class="portal-link">← ポータル</a>
+        <h1 class="app-title">スキル・用語集</h1>
+        <button id="btn-mobile-sidebar" type="button" class="btn btn-sm mobile-sidebar-toggle">一覧を表示/隠す</button>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input id="search-input" type="search" class="input search-input" placeholder="用語名・ふりがな・本文を検索..." />
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-category-settings" type="button" class="btn">分類設定</button>
+        <button id="btn-export" type="button" class="btn">JSON出力</button>
+        <label class="btn" title="JSONファイルから読込">
+          JSON読込
+          <input id="input-import" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btn-print" type="button" class="btn">印刷</button>
+        <button id="btn-add-term" type="button" class="btn btn-primary">＋ 新規用語</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2カラム メインワークスペース
+       ======================================================================== -->
+  <main class="workspace">
+
+    <!-- 左サイドバー -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-section">
+        <p class="sidebar-label">分類で絞り込み</p>
+        <div id="category-filter-chips" class="chip-group"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">五十音インデックス</p>
+        <div id="index-filter-grid" class="index-grid"></div>
+      </div>
+
+      <div class="sidebar-section" style="padding: 8px 14px;">
+        <div class="sidebar-label" style="margin:0;">
+          <span>項目一覧 (<span id="entry-count">0</span>)</span>
+          <div class="sort-toggle">
+            <button type="button" id="sort-kana" class="sort-btn active">五十音順</button>
+            <button type="button" id="sort-updated" class="sort-btn">更新日順</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="entry-list" class="entry-list"></div>
+    </aside>
+
+    <!-- 右メインペイン（記事表示） -->
+    <article id="article-sheet" class="article-sheet"></article>
+
+  </main>
+
+  <!-- ========================================================================
+       用語 新規作成・編集モーダル
+       ======================================================================== -->
+  <div id="term-modal" class="modal-overlay no-print hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="term-modal-title">
+      <div class="modal-header">
+        <h2 id="term-modal-title">新規用語を追加</h2>
+        <button id="btn-term-close" type="button" class="btn btn-icon" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="term-form" class="modal-body">
+        <input type="hidden" id="form-id" />
+
+        <!-- 基本 -->
+        <section class="form-section">
+          <div class="form-grid-3" style="margin-bottom: 12px;">
+            <div>
+              <label for="form-title" class="form-label">用語名 <span style="color: var(--danger);">*</span></label>
+              <input id="form-title" type="text" required class="input" placeholder="例：鑑定" />
+            </div>
+            <div>
+              <label for="form-kana" class="form-label">ふりがな</label>
+              <input id="form-kana" type="text" class="input" placeholder="例：かんてい" />
+            </div>
+            <div>
+              <label for="form-category" class="form-label">分類</label>
+              <select id="form-category" class="select"></select>
+            </div>
+          </div>
+
+          <div>
+            <label for="form-lead" class="form-label">概要リード文</label>
+            <textarea id="form-lead" rows="3" class="textarea" placeholder="記事の冒頭に表示される短い解説文。"></textarea>
+            <p class="form-hint">ヒント：本文やリード文に <code>[[用語名]]</code> と書くと、その用語への内部リンク（未作成なら新規作成リンク）になります。</p>
+          </div>
+        </section>
+
+        <!-- Infobox画像 -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">概要ボックス用画像（任意・自動リサイズ保存）</span>
+              <p class="form-hint">最大幅600px / JPEG品質0.8 で保存されます。</p>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <label class="btn btn-sm">
+                画像を選択
+                <input id="form-image-input" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btn-remove-image" type="button" class="btn btn-sm btn-danger hidden">画像を削除</button>
+            </div>
+          </div>
+          <div class="img-preview-row">
+            <div id="form-image-preview" class="img-preview-box">画像なし</div>
+            <span class="form-hint">武器・紋章・魔方陣・地図などの小さな参考画像を添えるのに便利です。</span>
+          </div>
+        </section>
+
+        <!-- Infobox項目 -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <span class="form-label" style="margin:0;">概要ボックス項目（Infobox）</span>
+            <button id="btn-add-infobox-row" type="button" class="btn btn-sm">＋ 項目を追加</button>
+          </div>
+          <div id="form-infobox-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- セクション -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <span class="form-label" style="margin:0;">本文セクション（見出し＋本文／2個以上で目次を自動生成）</span>
+            <button id="btn-add-section-row" type="button" class="btn btn-sm">＋ セクションを追加</button>
+          </div>
+          <div id="form-sections-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- 関連用語 -->
+        <section class="form-section">
+          <label for="form-related" class="form-label">関連用語（カンマ区切り）</label>
+          <input id="form-related" type="text" class="input" placeholder="例：魔力回路, 蒼炎の太刀, 帝国騎士団" />
+        </section>
+      </form>
+
+      <div class="modal-footer">
+        <button id="btn-term-cancel" type="button" class="btn">キャンセル</button>
+        <button type="submit" form="term-form" class="btn btn-primary">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       分類設定モーダル
+       ======================================================================== -->
+  <div id="category-modal" class="modal-overlay no-print hidden">
+    <div class="modal-dialog modal-dialog-md" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>分類設定</h2>
+        <button id="btn-cat-close" type="button" class="btn btn-icon" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-hint" style="margin:0;">分類名・色を変更して「保存して反映」を押すと、全バッジ・サイドバー・記事表示に即座に反映されます。</p>
+        <div id="cat-editor-list" class="dynamic-list"></div>
+        <button id="btn-cat-add" type="button" class="btn" style="border-style:dashed;">＋ 新しい分類を追加</button>
+      </div>
+      <div class="modal-footer space-between">
+        <button id="btn-cat-reset" type="button" class="btn btn-sm">初期分類に戻す</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-cat-cancel" type="button" class="btn">閉じる</button>
+          <button id="btn-cat-save" type="button" class="btn btn-primary">保存して反映</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       削除確認モーダル
+       ======================================================================== -->
+  <div id="confirm-modal" class="modal-overlay no-print hidden">
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>用語を削除しますか？</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0; font-size:13.5px; color:var(--text-sub);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" type="button" class="btn">キャンセル</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger-solid">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast no-print hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ENTRIES_KEY = 'manga_glossary_entries_v1';
+      const CATEGORIES_KEY = 'manga_glossary_categories_v1';
+
+      const PRESET_COLORS = [
+        '#64748b', '#d97706', '#4f46e5', '#059669',
+        '#7c3aed', '#0284c7', '#e11d48', '#ea580c'
+      ];
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'cat_skill', name: 'スキル', color: '#64748b' },
+        { id: 'cat_unique', name: 'ユニークスキル', color: '#d97706' },
+        { id: 'cat_magic', name: '魔法', color: '#4f46e5' },
+        { id: 'cat_passive', name: 'パッシブ', color: '#059669' },
+        { id: 'cat_term', name: '用語・概念', color: '#7c3aed' },
+        { id: 'cat_org', name: '地名・組織', color: '#0284c7' }
+      ];
+
+      const INDEX_GROUPS = [
+        { key: 'all', label: '全' },
+        { key: 'あ', label: 'あ' },
+        { key: 'か', label: 'か' },
+        { key: 'さ', label: 'さ' },
+        { key: 'た', label: 'た' },
+        { key: 'な', label: 'な' },
+        { key: 'は', label: 'は' },
+        { key: 'ま', label: 'ま' },
+        { key: 'や', label: 'や' },
+        { key: 'ら', label: 'ら' },
+        { key: 'わ', label: 'わ' },
+        { key: '英数', label: '英数' }
+      ];
+
+      const KANA_ROW_MAP = {
+        'あ': 'あいうえおぁぃぅぇぉ',
+        'か': 'かきくけこがぎぐげご',
+        'さ': 'さしすせそざじずぜぞ',
+        'た': 'たちつてとだぢづでどっ',
+        'な': 'なにぬねの',
+        'は': 'はひふへほばびぶべぼぱぴぷぺぽ',
+        'ま': 'まみむめも',
+        'や': 'やゆよゃゅょ',
+        'ら': 'らりるれろ',
+        'わ': 'わをんゐゑ'
+      };
+
+      const DEFAULT_ENTRIES = [
+        {
+          id: 'term_sample_1',
+          title: '鑑定',
+          kana: 'かんてい',
+          categoryId: 'cat_unique',
+          image: '',
+          lead: '対象となる人物・魔物・武具の情報を視覚的に読み取る希少なスキル。[[魔力回路]]の乱れや隠された属性まで把握できるため、[[帝国騎士団]]でも専任の鑑定官は極めて重宝されている。',
+          infobox: [
+            { key: '系統', value: '知覚・解析系' },
+            { key: '消費/条件', value: '視認3秒・微量の魔力' },
+            { key: '初出', value: '第1話' },
+            { key: '主な使用者', value: '主人公 / 帝国鑑定官' }
+          ],
+          sections: [
+            {
+              heading: '効果・仕様',
+              body: '対象を注視することで、名称・等級・状態異常・付与された[[魔法]]などの詳細が半透明の窓として視界に表示される。熟練すると相手の[[魔力回路]]の損傷具合まで読み取れるようになる。'
+            },
+            {
+              heading: '制約・弱点',
+              body: '「隠蔽」系のパッシブを持つ相手や、格上の神話級遺物に対しては情報が文字化けして読めない。また、短時間に連続使用すると激しい眼精疲労を引き起こす。'
+            }
+          ],
+          related: ['魔力回路', '帝国騎士団', '遮蔽の指輪'],
+          updatedAt: '2026-12-28'
+        },
+        {
+          id: 'term_sample_2',
+          title: '魔力回路',
+          kana: 'まりょくかいろ',
+          categoryId: 'cat_term',
+          image: '',
+          lead: '生物の体内や魔道具の内部を走る、魔力の通り道。血管や神経に似た網目状の構造を持ち、[[蒼炎の太刀]]のような高出力技や[[魔法]]を行使するための基盤となる。',
+          infobox: [
+            { key: '分類', value: '生体構造・基礎概念' },
+            { key: '別名', value: 'マナライン / 霊脈' },
+            { key: '初出', value: '第2話' },
+            { key: '観測方法', value: '[[鑑定]]・共鳴結晶' }
+          ],
+          sections: [
+            {
+              heading: '概要',
+              body: '生まれつき回路の太さや分岐数が決まっており、これがそのまま魔力許容量の上限を左右する。ただし鍛錬によって流れを滑らかにすることは可能。'
+            },
+            {
+              heading: '暴走と損傷',
+              body: '許容値を超える魔力を無理に流すと回路が焼き切れ、最悪の場合は一生魔法が使えなくなる。[[蒼炎の太刀]]を連続発動する際は特に注意が必要とされる。'
+            }
+          ],
+          related: ['鑑定', '蒼炎の太刀'],
+          updatedAt: '2026-12-29'
+        },
+        {
+          id: 'term_sample_3',
+          title: '蒼炎の太刀',
+          kana: 'そうえんのたち',
+          categoryId: 'cat_magic',
+          image: '',
+          lead: '刀身に高純度の青い炎を纏わせて放つ斬撃魔法。[[帝国騎士団]]の上位隊士にのみ伝承される秘技であり、[[魔力回路]]を一気に活性化させることで鋼鉄さえ容易に溶断する。',
+          infobox: [
+            { key: '系統', value: '炎属性・付与魔法' },
+            { key: '消費/条件', value: 'MP 45 / 刀剣装備時' },
+            { key: '初出', value: '第4話' },
+            { key: '伝承元', value: '[[帝国騎士団]] 第一部隊' }
+          ],
+          sections: [
+            {
+              heading: '効果・仕様',
+              body: '通常の炎より低温で燃えるように見えるが、実際には魔力そのものを燃料とした超高熱の蒼炎。斬りつけた傷口から対象の魔力を奪いながら延焼する。'
+            },
+            {
+              heading: '歴史・設定メモ',
+              body: '約200年前の北方戦役で、当時の団長が考案した対重装魔獣用の剣技が原型。現在では[[帝国騎士団]]の昇格試験の課題の一つになっている。'
+            }
+          ],
+          related: ['魔力回路', '帝国騎士団'],
+          updatedAt: '2026-12-30'
+        },
+        {
+          id: 'term_sample_4',
+          title: '帝国騎士団',
+          kana: 'ていこくきしだん',
+          categoryId: 'cat_org',
+          image: '',
+          lead: '帝都の防衛と魔獣討伐を担う直属の武装組織。第一から第七までの部隊に分かれ、[[蒼炎の太刀]]の伝承や[[鑑定]]官の育成機関を内部に有している。',
+          infobox: [
+            { key: '拠点', value: '帝都・白銀城塞' },
+            { key: '編成', value: '第一〜第七部隊' },
+            { key: '初出', value: '第1話' },
+            { key: '象徴', value: '蒼鷹と双剣の紋章' }
+          ],
+          sections: [
+            {
+              heading: '組織構成',
+              body: '第一部隊は前線制圧を担う精鋭、第四部隊は情報収集と[[鑑定]]解析を専門とする。隊士の多くは幼少期から[[魔力回路]]の適性検査を受けて選抜される。'
+            },
+            {
+              heading: '現在の立ち位置',
+              body: '表向きは民を守る英雄的存在だが、近年は議会との対立が深まっており、部隊ごとに異なる思惑で動いている。'
+            }
+          ],
+          related: ['鑑定', '蒼炎の太刀', '魔力回路'],
+          updatedAt: '2026-12-27'
+        }
+      ];
+
+      // 状態
+      let categories = [];
+      let entries = [];
+      let selectedId = null;
+      let activeCategoryFilter = '';
+      let activeIndexFilter = 'all';
+      let sortMode = 'kana'; // 'kana' | 'updated'
+      let editingImageData = '';
+      let pendingDeleteId = null;
+      let toastTimer = null;
+
+      // DOM参照
+      const sidebarEl = document.getElementById('sidebar');
+      const searchInputEl = document.getElementById('search-input');
+      const catFilterChipsEl = document.getElementById('category-filter-chips');
+      const indexFilterGridEl = document.getElementById('index-filter-grid');
+      const entryListEl = document.getElementById('entry-list');
+      const entryCountEl = document.getElementById('entry-count');
+      const articleSheetEl = document.getElementById('article-sheet');
+      const sortKanaBtn = document.getElementById('sort-kana');
+      const sortUpdatedBtn = document.getElementById('sort-updated');
+
+      const termModal = document.getElementById('term-modal');
+      const termForm = document.getElementById('term-form');
+      const termModalTitle = document.getElementById('term-modal-title');
+      const categoryModal = document.getElementById('category-modal');
+      const confirmModal = document.getElementById('confirm-modal');
+      const toastEl = document.getElementById('toast');
+
+      // ユーティリティ
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeHex(hex, fallback) {
+        const fb = fallback || '#64748b';
+        if (!hex) return fb;
+        const clean = String(hex).trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(clean)) return clean.toLowerCase();
+        if (/^[0-9a-fA-F]{6}$/.test(clean)) return '#' + clean.toLowerCase();
+        return fb;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const h = normalizeHex(hex, '#64748b').slice(1);
+        const r = parseInt(h.slice(0, 2), 16) || 100;
+        const g = parseInt(h.slice(2, 4), 16) || 116;
+        const b = parseInt(h.slice(4, 6), 16) || 139;
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + (alpha === undefined ? 0.1 : alpha) + ')';
+      }
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add('hidden');
+        }, 2400);
+      }
+
+      function getCategoryById(id) {
+        for (let i = 0; i < categories.length; i++) {
+          if (categories[i].id === id) return categories[i];
+        }
+        return categories[0] || { id: 'cat_default', name: '未分類', color: '#64748b' };
+      }
+
+      function findEntryByTitle(title) {
+        const t = String(title || '').trim();
+        if (!t) return null;
+        return entries.find(function (e) { return e.title === t; }) || null;
+      }
+
+      function getIndexRow(entry) {
+        const src = (entry.kana || entry.title || '').trim();
+        if (!src) return '英数';
+        let ch = src.charAt(0);
+        // カタカナ→ひらがな変換
+        const code = ch.charCodeAt(0);
+        if (code >= 0x30A1 && code <= 0x30F6) {
+          ch = String.fromCharCode(code - 0x60);
+        }
+        const keys = Object.keys(KANA_ROW_MAP);
+        for (let i = 0; i < keys.length; i++) {
+          if (KANA_ROW_MAP[keys[i]].indexOf(ch) !== -1) {
+            return keys[i];
+          }
+        }
+        return '英数';
+      }
+
+      // [[用語名]] を内部リンクHTMLへ変換
+      function formatWikiText(rawText) {
+        if (!rawText) return '';
+        const escaped = escapeHtml(rawText);
+        return escaped.replace(/\[\[([^\]\n]+)\]\]/g, function (match, inner) {
+          const termName = inner.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+          const target = findEntryByTitle(termName);
+          if (target) {
+            return '<button type="button" class="wiki-link" data-jump-id="' + escapeHtml(target.id) + '">' + escapeHtml(termName) + '</button>';
+          }
+          return '<button type="button" class="wiki-link-missing" data-create-title="' + escapeHtml(termName) + '" title="未作成の用語です。クリックして作成します。">' + escapeHtml(termName) + '</button>';
+        });
+      }
+
+      // バックリンク計算
+      function getBacklinks(targetEntry) {
+        const needle = '[[' + targetEntry.title + ']]';
+        return entries.filter(function (e) {
+          if (e.id === targetEntry.id) return false;
+          const chunks = [e.lead || ''];
+          (e.sections || []).forEach(function (s) { chunks.push(s.body || ''); });
+          (e.infobox || []).forEach(function (row) { chunks.push(row.value || ''); });
+          const full = chunks.join('\n');
+          if (full.indexOf(needle) !== -1) return true;
+          return (e.related || []).indexOf(targetEntry.title) !== -1;
+        });
+      }
+
+      // localStorage 読み書き
+      function loadData() {
+        try {
+          const rawCats = localStorage.getItem(CATEGORIES_KEY);
+          if (rawCats) {
+            const parsedCats = JSON.parse(rawCats);
+            if (Array.isArray(parsedCats) && parsedCats.length > 0) {
+              categories = parsedCats;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        if (categories.length === 0) {
+          categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+          saveCategories();
+        }
+
+        try {
+          const rawEntries = localStorage.getItem(ENTRIES_KEY);
+          if (rawEntries) {
+            const parsedEntries = JSON.parse(rawEntries);
+            if (Array.isArray(parsedEntries)) {
+              entries = parsedEntries;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
+        saveEntries();
+      }
+
+      function saveCategories() {
+        try {
+          localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+        } catch (err) {
+          console.error(err);
+          showToast('保存容量の上限に達した可能性があります。');
+        }
+      }
+
+      // 画像リサイズ（最大幅600px / JPEG品質0.8）
+      function resizeImageFile(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const maxW = 600;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxW) {
+                h = Math.round(h * (maxW / w));
+                w = maxW;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // サイドバー描画
+      function renderCategoryFilters() {
+        const isAll = !activeCategoryFilter;
+        let html = '<button type="button" class="cat-chip" data-cat="" style="' +
+          (isAll ? 'background:#262320;color:#fff;border-color:#262320;' : '') + '">すべて</button>';
+
+        categories.forEach(function (cat) {
+          const active = activeCategoryFilter === cat.id;
+          const bg = active ? cat.color : hexToRgba(cat.color, 0.08);
+          const color = active ? '#ffffff' : cat.color;
+          const dot = active ? '#ffffff' : cat.color;
+          html += '<button type="button" class="cat-chip" data-cat="' + escapeHtml(cat.id) +
+            '" style="background:' + bg + ';color:' + color + ';border-color:' + escapeHtml(cat.color) + ';">' +
+            '<span class="cat-dot" style="background:' + dot + ';"></span>' +
+            escapeHtml(cat.name) + '</button>';
+        });
+
+        catFilterChipsEl.innerHTML = html;
+        catFilterChipsEl.querySelectorAll('.cat-chip').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const cid = btn.getAttribute('data-cat');
+            activeCategoryFilter = (!cid || activeCategoryFilter === cid) ? '' : cid;
+            renderCategoryFilters();
+            renderEntryList();
+          });
+        });
+      }
+
+      function renderIndexFilters() {
+        indexFilterGridEl.innerHTML = INDEX_GROUPS.map(function (g) {
+          return '<button type="button" class="index-btn' + (activeIndexFilter === g.key ? ' active' : '') +
+            '" data-idx="' + escapeHtml(g.key) + '">' + escapeHtml(g.label) + '</button>';
+        }).join('');
+
+        indexFilterGridEl.querySelectorAll('.index-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeIndexFilter = btn.getAttribute('data-idx');
+            renderIndexFilters();
+            renderEntryList();
+          });
+        });
+      }
+
+      function getFilteredEntries() {
+        const q = searchInputEl.value.trim().toLowerCase();
+        const filtered = entries.filter(function (e) {
+          if (activeCategoryFilter && e.categoryId !== activeCategoryFilter) return false;
+          if (activeIndexFilter !== 'all' && getIndexRow(e) !== activeIndexFilter) return false;
+          if (!q) return true;
+          const parts = [e.title, e.kana, e.lead];
+          (e.sections || []).forEach(function (s) { parts.push(s.heading, s.body); });
+          (e.infobox || []).forEach(function (r) { parts.push(r.key, r.value); });
+          (e.related || []).forEach(function (rel) { parts.push(rel); });
+          return parts.join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        filtered.sort(function (a, b) {
+          if (sortMode === 'updated') {
+            return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+          }
+          const ka = (a.kana || a.title || '');
+          const kb = (b.kana || b.title || '');
+          return ka.localeCompare(kb, 'ja');
+        });
+
+        return filtered;
+      }
+
+      function renderEntryList() {
+        const filtered = getFilteredEntries();
+        entryCountEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          entryListEl.innerHTML = '<div class="entry-empty">該当する用語がありません。</div>';
+          return;
+        }
+
+        entryListEl.innerHTML = filtered.map(function (entry) {
+          const cat = getCategoryById(entry.categoryId);
+          const isActive = entry.id === selectedId;
+          return '<button type="button" class="entry-item' + (isActive ? ' active' : '') +
+            '" data-id="' + escapeHtml(entry.id) + '">' +
+            '<span class="cat-dot" style="background:' + escapeHtml(cat.color) + ';"></span>' +
+            '<span class="entry-item-title">' + escapeHtml(entry.title) + '</span>' +
+            '</button>';
+        }).join('');
+
+        entryListEl.querySelectorAll('.entry-item').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedId = btn.getAttribute('data-id');
+            renderEntryList();
+            renderArticle();
+          });
+        });
+      }
+
+      // 記事表示描画
+      function renderArticle() {
+        const entry = entries.find(function (e) { return e.id === selectedId; }) || null;
+        if (!entry) {
+          articleSheetEl.innerHTML =
+            '<div class="empty-article">' +
+            '<p style="font-size:15px; font-weight:700; margin:0 0 8px;">表示する用語が選択されていません。</p>' +
+            '<p style="font-size:13px; margin:0 0 18px;">左の一覧から選ぶか、「＋ 新規用語」から作成してください。</p>' +
+            '<button type="button" id="btn-empty-add" class="btn btn-primary">＋ 新規用語を作成</button>' +
+            '</div>';
+          const emptyBtn = document.getElementById('btn-empty-add');
+          if (emptyBtn) emptyBtn.addEventListener('click', function () { openTermModal(null, ''); });
+          return;
+        }
+
+        const cat = getCategoryById(entry.categoryId);
+        const sections = (entry.sections || []).filter(function (s) { return s.heading || s.body; });
+        const infoboxRows = (entry.infobox || []).filter(function (r) { return r.key || r.value; });
+        const related = (entry.related || []).filter(Boolean);
+        const backlinks = getBacklinks(entry);
+
+        // Infobox
+        let infoboxHtml = '';
+        if (entry.image || infoboxRows.length > 0) {
+          infoboxHtml = '<aside class="infobox">' +
+            '<div class="infobox-title">' + escapeHtml(entry.title) + '</div>' +
+            (entry.image ? '<div class="infobox-image"><img src="' + escapeHtml(entry.image) + '" alt="' + escapeHtml(entry.title) + '" /></div>' : '') +
+            (infoboxRows.length > 0
+              ? '<table class="infobox-table">' + infoboxRows.map(function (r) {
+                  return '<tr><th>' + escapeHtml(r.key) + '</th><td>' + formatWikiText(r.value) + '</td></tr>';
+                }).join('') + '</table>'
+              : '') +
+            '</aside>';
+        }
+
+        // 目次（セクションが2個以上のとき自動生成）
+        let tocHtml = '';
+        if (sections.length >= 2) {
+          tocHtml = '<nav class="toc-box" aria-label="目次">' +
+            '<p class="toc-title">目次</p>' +
+            '<ol class="toc-list">' +
+            sections.map(function (s, idx) {
+              return '<li><a href="#sec-' + idx + '">' + escapeHtml(s.heading || ('セクション ' + (idx + 1))) + '</a></li>';
+            }).join('') +
+            '</ol></nav>';
+        }
+
+        // セクション本文
+        const sectionsHtml = sections.map(function (s, idx) {
+          return '<section id="sec-' + idx + '" class="article-section">' +
+            '<h2>' + escapeHtml(s.heading || ('セクション ' + (idx + 1))) + '</h2>' +
+            '<p class="article-section-body">' + formatWikiText(s.body || '') + '</p>' +
+            '</section>';
+        }).join('');
+
+        // 関連用語チップ
+        const relatedHtml = related.length > 0
+          ? '<div><h3 class="footer-block-title">関連用語</h3><div class="link-chip-list">' +
+              related.map(function (name) {
+                const target = findEntryByTitle(name);
+                if (target) {
+                  const tCat = getCategoryById(target.categoryId);
+                  return '<button type="button" class="link-chip" data-jump-id="' + escapeHtml(target.id) + '">' +
+                    '<span class="cat-dot" style="background:' + escapeHtml(tCat.color) + ';"></span>' +
+                    escapeHtml(name) + '</button>';
+                }
+                return '<button type="button" class="link-chip is-missing" data-create-title="' + escapeHtml(name) + '">' +
+                  escapeHtml(name) + ' +</button>';
+              }).join('') +
+            '</div></div>'
+          : '';
+
+        // バックリンク
+        const backlinksHtml = backlinks.length > 0
+          ? '<div><h3 class="footer-block-title">この用語にリンクしている記事（' + backlinks.length + '件）</h3><div class="link-chip-list">' +
+              backlinks.map(function (b) {
+                const bCat = getCategoryById(b.categoryId);
+                return '<button type="button" class="link-chip" data-jump-id="' + escapeHtml(b.id) + '">' +
+                  '<span class="cat-dot" style="background:' + escapeHtml(bCat.color) + ';"></span>' +
+                  escapeHtml(b.title) + '</button>';
+              }).join('') +
+            '</div></div>'
+          : '';
+
+        articleSheetEl.innerHTML =
+          '<div class="article-topbar no-print">' +
+            '<div class="article-meta-left">' +
+              '<span class="cat-badge" style="background:' + escapeHtml(cat.color) + ';">' + escapeHtml(cat.name) + '</span>' +
+              '<span>更新日: ' + escapeHtml(entry.updatedAt || todayStr()) + '</span>' +
+            '</div>' +
+            '<div class="article-actions">' +
+              '<button type="button" class="btn btn-sm" id="btn-art-edit">編集</button>' +
+              '<button type="button" class="btn btn-sm" id="btn-art-dup">複製</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" id="btn-art-del">削除</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<header class="article-header">' +
+            (entry.kana ? '<p class="article-kana">' + escapeHtml(entry.kana) + '</p>' : '') +
+            '<h1 class="article-title">' + escapeHtml(entry.title) + '</h1>' +
+          '</header>' +
+
+          '<div class="article-body">' +
+            infoboxHtml +
+            (entry.lead ? '<p class="article-lead">' + formatWikiText(entry.lead) + '</p>' : '') +
+            tocHtml +
+            sectionsHtml +
+          '</div>' +
+
+          ((relatedHtml || backlinksHtml)
+            ? '<div class="article-footer-box">' + relatedHtml + backlinksHtml + '</div>'
+            : '');
+
+        // 記事内ボタンのイベント
+        document.getElementById('btn-art-edit').addEventListener('click', function () {
+          openTermModal(entry, '');
+        });
+        document.getElementById('btn-art-dup').addEventListener('click', function () {
+          const copy = JSON.parse(JSON.stringify(entry));
+          copy.id = 'term_' + Date.now();
+          copy.title = entry.title + '（コピー）';
+          copy.updatedAt = todayStr();
+          entries.push(copy);
+          selectedId = copy.id;
+          saveEntries();
+          renderEntryList();
+          renderArticle();
+          showToast('用語を複製しました。');
+        });
+        document.getElementById('btn-art-del').addEventListener('click', function () {
+          pendingDeleteId = entry.id;
+          document.getElementById('confirm-message').textContent = '「' + entry.title + '」を削除します。この操作は取り消せません。';
+          confirmModal.classList.remove('hidden');
+        });
+
+        // 内部リンク・未作成リンク
+        articleSheetEl.querySelectorAll('[data-jump-id]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            selectedId = el.getAttribute('data-jump-id');
+            renderEntryList();
+            renderArticle();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        articleSheetEl.querySelectorAll('[data-create-title]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            const title = el.getAttribute('data-create-title');
+            openTermModal(null, title);
+          });
+        });
+      }
+
+      // モーダル内 行追加ヘルパー
+      function attachRowOrder(row, container) {
+        row.querySelector('.row-up').addEventListener('click', function () {
+          const prev = row.previousElementSibling;
+          if (prev) container.insertBefore(row, prev);
+        });
+        row.querySelector('.row-down').addEventListener('click', function () {
+          const next = row.nextElementSibling;
+          if (next) container.insertBefore(next, row);
+        });
+      }
+
+      function addInfoboxRow(key, value) {
+        const container = document.getElementById('form-infobox-container');
+        const row = document.createElement('div');
+        row.className = 'dynamic-row infobox-edit-row';
+        row.innerHTML =
+          '<input type="text" class="input ib-key" style="width:150px; font-weight:700;" placeholder="項目名（例: 系統）" value="' + escapeHtml(key || '') + '" />' +
+          '<input type="text" class="input ib-val" style="flex:1 1 180px;" placeholder="内容（[[用語名]]も使えます）" value="' + escapeHtml(value || '') + '" />' +
+          '<button type="button" class="btn btn-icon row-up" title="上へ">↑</button>' +
+          '<button type="button" class="btn btn-icon row-down" title="下へ">↓</button>' +
+          '<button type="button" class="btn btn-icon btn-danger row-del" title="削除">✕</button>';
+        row.querySelector('.row-del').addEventListener('click', function () { row.remove(); });
+        attachRowOrder(row, container);
+        container.appendChild(row);
+      }
+
+      function addSectionRow(heading, body) {
+        const container = document.getElementById('form-sections-container');
+        const row = document.createElement('div');
+        row.className = 'section-edit-card section-edit-row';
+        row.innerHTML =
+          '<div class="section-edit-head">' +
+            '<input type="text" class="input sec-heading" style="flex:1; font-weight:700;" placeholder="見出し（例: 効果・仕様）" value="' + escapeHtml(heading || '') + '" />' +
+            '<button type="button" class="btn btn-icon row-up" title="上へ">↑</button>' +
+            '<button type="button" class="btn btn-icon row-down" title="下へ">↓</button>' +
+            '<button type="button" class="btn btn-icon btn-danger row-del" title="削除">✕</button>' +
+          '</div>' +
+          '<textarea rows="3" class="textarea sec-body" placeholder="本文を入力...（[[用語名]] で内部リンクになります）">' + escapeHtml(body || '') + '</textarea>';
+        row.querySelector('.row-del').addEventListener('click', function () { row.remove(); });
+        attachRowOrder(row, container);
+        container.appendChild(row);
+      }
+
+      function setFormImagePreview(dataUrl) {
+        editingImageData = dataUrl || '';
+        const box = document.getElementById('form-image-preview');
+        const removeBtn = document.getElementById('btn-remove-image');
+        if (editingImageData) {
+          box.innerHTML = '<img src="' + escapeHtml(editingImageData) + '" alt="プレビュー" />';
+          removeBtn.classList.remove('hidden');
+        } else {
+          box.textContent = '画像なし';
+          removeBtn.classList.add('hidden');
+        }
+      }
+
+      function openTermModal(entry, prefillTitle) {
+        const catSelect = document.getElementById('form-category');
+        catSelect.innerHTML = categories.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
+        }).join('');
+
+        document.getElementById('form-infobox-container').innerHTML = '';
+        document.getElementById('form-sections-container').innerHTML = '';
+
+        if (entry) {
+          termModalTitle.textContent = '用語を編集';
+          document.getElementById('form-id').value = entry.id;
+          document.getElementById('form-title').value = entry.title || '';
+          document.getElementById('form-kana').value = entry.kana || '';
+          catSelect.value = entry.categoryId || (categories[0] && categories[0].id);
+          document.getElementById('form-lead').value = entry.lead || '';
+          document.getElementById('form-related').value = (entry.related || []).join(', ');
+          setFormImagePreview(entry.image || '');
+          (entry.infobox || []).forEach(function (r) { addInfoboxRow(r.key, r.value); });
+          (entry.sections || []).forEach(function (s) { addSectionRow(s.heading, s.body); });
+        } else {
+          termModalTitle.textContent = '新規用語を追加';
+          termForm.reset();
+          document.getElementById('form-id').value = '';
+          document.getElementById('form-title').value = prefillTitle || '';
+          catSelect.value = (categories[0] && categories[0].id) || '';
+          setFormImagePreview('');
+          addInfoboxRow('系統', '');
+          addInfoboxRow('初出', '');
+          addSectionRow('概要', '');
+          addSectionRow('設定・備考', '');
+        }
+
+        termModal.classList.remove('hidden');
+        document.getElementById('form-title').focus();
+      }
+
+      function closeTermModal() {
+        termModal.classList.add('hidden');
+      }
+
+      // 分類設定モーダル
+      function addCategoryEditorRow(cat) {
+        const item = cat || {
+          id: 'cat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: '',
+          color: '#4f46e5'
+        };
+        const list = document.getElementById('cat-editor-list');
+        const row = document.createElement('div');
+        row.className = 'cat-edit-row';
+        row.dataset.id = item.id;
+
+        const swatches = PRESET_COLORS.map(function (hex) {
+          return '<button type="button" class="swatch-btn" data-color="' + hex + '" style="background:' + hex + ';"></button>';
+        }).join('');
+
+        row.innerHTML =
+          '<div class="cat-edit-top">' +
+            '<input type="color" class="color-picker cat-color" value="' + escapeHtml(normalizeHex(item.color)) + '" />' +
+            '<input type="text" class="input cat-name" style="flex:1; font-weight:700;" placeholder="分類名" value="' + escapeHtml(item.name) + '" />' +
+            '<span class="cat-badge cat-preview" style="background:' + escapeHtml(normalizeHex(item.color)) + ';">' + escapeHtml(item.name || '見本') + '</span>' +
+            '<button type="button" class="btn btn-icon btn-danger cat-del">✕</button>' +
+          '</div>' +
+          '<div class="swatch-row"><span class="form-hint" style="margin:0;">プリセット:</span>' + swatches + '</div>';
+
+        const colorInp = row.querySelector('.cat-color');
+        const nameInp = row.querySelector('.cat-name');
+        const preview = row.querySelector('.cat-preview');
+
+        function updatePreview() {
+          preview.style.background = colorInp.value;
+          preview.textContent = nameInp.value.trim() || '見本';
+        }
+        colorInp.addEventListener('input', updatePreview);
+        nameInp.addEventListener('input', updatePreview);
+        row.querySelectorAll('.swatch-btn').forEach(function (sw) {
+          sw.addEventListener('click', function () {
+            colorInp.value = sw.getAttribute('data-color');
+            updatePreview();
+          });
+        });
+        row.querySelector('.cat-del').addEventListener('click', function () {
+          if (list.querySelectorAll('.cat-edit-row').length <= 1) {
+            showToast('分類は最低1つ必要です。');
+            return;
+          }
+          row.remove();
+        });
+        list.appendChild(row);
+      }
+
+      function openCategoryModal() {
+        const list = document.getElementById('cat-editor-list');
+        list.innerHTML = '';
+        categories.forEach(addCategoryEditorRow);
+        categoryModal.classList.remove('hidden');
+      }
+
+      function closeCategoryModal() {
+        categoryModal.classList.add('hidden');
+      }
+
+      // イベント登録
+      function bindEvents() {
+        document.getElementById('btn-mobile-sidebar').addEventListener('click', function () {
+          sidebarEl.classList.toggle('mobile-collapsed');
+        });
+
+        searchInputEl.addEventListener('input', renderEntryList);
+
+        sortKanaBtn.addEventListener('click', function () {
+          sortMode = 'kana';
+          sortKanaBtn.classList.add('active');
+          sortUpdatedBtn.classList.remove('active');
+          renderEntryList();
+        });
+        sortUpdatedBtn.addEventListener('click', function () {
+          sortMode = 'updated';
+          sortUpdatedBtn.classList.add('active');
+          sortKanaBtn.classList.remove('active');
+          renderEntryList();
+        });
+
+        document.getElementById('btn-print').addEventListener('click', function () {
+          window.print();
+        });
+
+        // 用語モーダル
+        document.getElementById('btn-add-term').addEventListener('click', function () { openTermModal(null, ''); });
+        document.getElementById('btn-term-close').addEventListener('click', closeTermModal);
+        document.getElementById('btn-term-cancel').addEventListener('click', closeTermModal);
+        document.getElementById('btn-add-infobox-row').addEventListener('click', function () { addInfoboxRow('', ''); });
+        document.getElementById('btn-add-section-row').addEventListener('click', function () { addSectionRow('', ''); });
+
+        document.getElementById('form-image-input').addEventListener('change', async function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const dataUrl = await resizeImageFile(file);
+            setFormImagePreview(dataUrl);
+          } catch (err) {
+            console.error(err);
+            showToast('画像の読み込みに失敗しました。');
+          }
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-remove-image').addEventListener('click', function () {
+          setFormImagePreview('');
+        });
+
+        termForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('form-id').value;
+          const title = document.getElementById('form-title').value.trim();
+          if (!title) {
+            showToast('用語名を入力してください。');
+            return;
+          }
+
+          const infobox = Array.from(document.querySelectorAll('.infobox-edit-row'))
+            .map(function (row) {
+              return {
+                key: row.querySelector('.ib-key').value.trim(),
+                value: row.querySelector('.ib-val').value.trim()
+              };
+            })
+            .filter(function (r) { return r.key || r.value; });
+
+          const sections = Array.from(document.querySelectorAll('.section-edit-row'))
+            .map(function (row) {
+              return {
+                heading: row.querySelector('.sec-heading').value.trim(),
+                body: row.querySelector('.sec-body').value
+              };
+            })
+            .filter(function (s) { return s.heading || s.body.trim(); });
+
+          const related = document.getElementById('form-related').value
+            .split(/[,、]/)
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+
+          const payload = {
+            id: id || ('term_' + Date.now()),
+            title: title,
+            kana: document.getElementById('form-kana').value.trim(),
+            categoryId: document.getElementById('form-category').value,
+            lead: document.getElementById('form-lead').value,
+            image: editingImageData,
+            infobox: infobox,
+            sections: sections,
+            related: related,
+            updatedAt: todayStr()
+          };
+
+          if (id) {
+            const idx = entries.findIndex(function (x) { return x.id === id; });
+            if (idx !== -1) entries[idx] = payload;
+            showToast('用語を更新しました。');
+          } else {
+            entries.push(payload);
+            showToast('新しい用語を追加しました。');
+          }
+          selectedId = payload.id;
+          saveEntries();
+          renderEntryList();
+          renderArticle();
+          closeTermModal();
+        });
+
+        // 分類設定モーダル
+        document.getElementById('btn-category-settings').addEventListener('click', openCategoryModal);
+        document.getElementById('btn-cat-close').addEventListener('click', closeCategoryModal);
+        document.getElementById('btn-cat-cancel').addEventListener('click', closeCategoryModal);
+        document.getElementById('btn-cat-add').addEventListener('click', function () { addCategoryEditorRow(null); });
+        document.getElementById('btn-cat-reset').addEventListener('click', function () {
+          const list = document.getElementById('cat-editor-list');
+          list.innerHTML = '';
+          DEFAULT_CATEGORIES.forEach(addCategoryEditorRow);
+        });
+        document.getElementById('btn-cat-save').addEventListener('click', function () {
+          const updated = Array.from(document.querySelectorAll('.cat-edit-row'))
+            .map(function (row) {
+              return {
+                id: row.dataset.id,
+                name: row.querySelector('.cat-name').value.trim(),
+                color: normalizeHex(row.querySelector('.cat-color').value)
+              };
+            })
+            .filter(function (c) { return c.name !== ''; });
+
+          if (updated.length === 0) {
+            showToast('分類名を1つ以上入力してください。');
+            return;
+          }
+          categories = updated;
+          if (activeCategoryFilter && !categories.some(function (c) { return c.id === activeCategoryFilter; })) {
+            activeCategoryFilter = '';
+          }
+          saveCategories();
+          renderCategoryFilters();
+          renderEntryList();
+          renderArticle();
+          closeCategoryModal();
+          showToast('分類設定を反映しました。');
+        });
+
+        // 削除確認モーダル
+        document.getElementById('btn-confirm-cancel').addEventListener('click', function () {
+          pendingDeleteId = null;
+          confirmModal.classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+          if (pendingDeleteId) {
+            entries = entries.filter(function (e) { return e.id !== pendingDeleteId; });
+            if (selectedId === pendingDeleteId) {
+              selectedId = entries.length > 0 ? entries[0].id : null;
+            }
+            saveEntries();
+            renderEntryList();
+            renderArticle();
+            showToast('用語を削除しました。');
+          }
+          pendingDeleteId = null;
+          confirmModal.classList.add('hidden');
+        });
+
+        // JSON出力 / 読込
+        document.getElementById('btn-export').addEventListener('click', function () {
+          const data = {
+            version: 1,
+            categories: categories,
+            entries: entries
+          };
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'manga-glossary-' + todayStr() + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSONファイルを出力しました。');
+        });
+
+        document.getElementById('input-import').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              if (imported && Array.isArray(imported.entries)) {
+                entries = imported.entries;
+                if (Array.isArray(imported.categories) && imported.categories.length > 0) {
+                  categories = imported.categories;
+                  saveCategories();
+                }
+              } else if (Array.isArray(imported)) {
+                entries = imported;
+              } else {
+                throw new Error('Invalid format');
+              }
+              selectedId = entries.length > 0 ? entries[0].id : null;
+              saveEntries();
+              renderCategoryFilters();
+              renderEntryList();
+              renderArticle();
+              showToast(entries.length + '件の用語を読み込みました。');
+            } catch (err) {
+              console.error(err);
+              showToast('JSONの読み込みに失敗しました。');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      // 初期化
+      function init() {
+        loadData();
+        if (entries.length > 0) {
+          const sorted = getFilteredEntries();
+          selectedId = sorted.length > 0 ? sorted[0].id : entries[0].id;
+        }
+        renderCategoryFilters();
+        renderIndexFilters();
+        renderEntryList();
+        renderArticle();
+        bindEvents();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
