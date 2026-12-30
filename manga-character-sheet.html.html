@@ -1,0 +1,3333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マンガ登場人物・設定管理ノート</title>
+  <style>
+    /* ==========================================================================
+       ベース変数・リセット（純粋CSS・オフライン完全対応）
+       ========================================================================== */
+    :root {
+      --bg-page: #f8f7f4;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-frame: #f1f0ec;
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --text-muted: #9ca3af;
+      --border-light: #e5e7eb;
+      --border-mid: #d1d5db;
+      --border-strong: #1f2937;
+      --accent: #1f2937;
+      --accent-hover: #374151;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --amber: #d97706;
+      --amber-text: #b45309;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-xs: 0 1px 2px rgba(31, 41, 55, 0.05);
+      --shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.06);
+      --shadow-xl: 0 20px 45px rgba(31, 41, 55, 0.24);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       ヘッダー（操作パネル）
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-mid);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      padding: 12px 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-count {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ボタン共通 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f3f4f6;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      padding: 8px 15px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 5px 8px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .btn-toggle-collapse {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      font-size: 11px;
+      color: var(--text-sub);
+      border-color: var(--border-mid);
+      background: #f9fafb;
+    }
+
+    .btn-toggle-collapse:hover {
+      background: #e5e7eb;
+      color: var(--text-main);
+    }
+
+    /* フィルタバー */
+    .filter-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 220px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid);
+      background: var(--bg-surface);
+      font-size: 13px;
+      color: var(--text-main);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: #4b5563;
+      box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.12);
+    }
+
+    .search-input {
+      padding-left: 34px;
+      background: #f9fafb;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+    }
+
+    .filter-select {
+      flex: 0 1 190px;
+      background: #f9fafb;
+    }
+
+    .stat-max-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid);
+      background: #f9fafb;
+      flex-shrink: 0;
+    }
+
+    .stat-max-box label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .stat-max-input {
+      width: 72px;
+      padding: 3px 6px;
+      border: 1px solid var(--border-mid);
+      border-radius: 4px;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .bulk-collapse-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* スキル分類凡例バー */
+    .legend-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--text-sub);
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .legend-pill:hover {
+      opacity: 0.9;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       メインコンテンツ・キャラクターカード
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding: 24px 0 40px;
+    }
+
+    .print-header {
+      display: none;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    .print-header-inner {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .print-header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .print-header p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .character-list {
+      background: var(--bg-surface);
+      border-top: 3px solid var(--border-strong);
+      border-bottom: 3px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .character-card {
+      padding: 24px;
+      background: var(--bg-surface);
+      border-bottom: 3px solid var(--border-strong);
+      transition: background-color 0.15s;
+    }
+
+    .character-card:last-child {
+      border-bottom: none;
+    }
+
+    .character-card.is-collapsed {
+      padding: 12px 20px;
+      background: #fafaf9;
+    }
+
+    .character-card.is-collapsed:hover {
+      background: #f5f5f3;
+    }
+
+    /* 折りたたみ時のコンパクト1行サマリー */
+    .collapsed-summary {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .character-card.is-collapsed .collapsed-summary {
+      display: flex;
+    }
+
+    .character-card.is-collapsed .card-grid {
+      display: none;
+    }
+
+    .collapsed-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-frame);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .collapsed-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .collapsed-thumb svg {
+      width: 24px;
+      height: 24px;
+      opacity: 0.6;
+    }
+
+    .collapsed-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .collapsed-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .collapsed-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .collapsed-kana {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .collapsed-memo {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .collapsed-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .summary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .summary-color-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .summary-color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(31, 41, 55, 0.28);
+      flex-shrink: 0;
+    }
+
+    /* 展開時：左に大きな立ち絵・右に情報 */
+    .card-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 40%) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* 画像カラム */
+    .image-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .main-image-frame {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      max-height: 620px;
+      aspect-ratio: 3 / 4;
+      background: var(--bg-frame);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .main-image-frame.has-image {
+      cursor: zoom-in;
+    }
+
+    .main-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .main-image-frame.has-image:hover img {
+      transform: scale(1.015);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(31, 41, 55, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+
+    .main-image-frame.has-image:hover .zoom-hint {
+      opacity: 1;
+    }
+
+    .image-caption-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 10px;
+      background: rgba(31, 41, 55, 0.72);
+      color: #ffffff;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .no-image-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .no-image-placeholder svg {
+      width: 56px;
+      height: 56px;
+      opacity: 0.5;
+      margin-bottom: 8px;
+    }
+
+    .thumb-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 8px;
+    }
+
+    .thumb-btn {
+      position: relative;
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-mid);
+      background: var(--bg-frame);
+      overflow: hidden;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .thumb-btn:hover {
+      border-color: #4b5563;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 2px rgba(31, 41, 55, 0.22);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 情報カラム */
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card-section {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-section:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+      text-transform: uppercase;
+    }
+
+    /* 基本情報 */
+    .char-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .char-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .char-kana {
+      margin: 0 0 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: 0.03em;
+    }
+
+    .char-name {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .profile-fields-grid {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .profile-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: #f9fafb;
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      max-width: 100%;
+    }
+
+    .profile-chip-label {
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .profile-chip-value {
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .char-memo {
+      margin: 12px 0 0;
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    /* 衣装・配色（カラー設定） */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #fafaf9;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(31, 41, 55, 0.22);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .color-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .color-part {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .color-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 1px;
+    }
+
+    .color-note {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* ステータス（6px小型バー・長い項目名も折り返して文字切れなし） */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 22px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.3;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      flex: 1;
+    }
+
+    .stat-value-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .stat-value-text.is-over {
+      color: var(--amber-text);
+    }
+
+    .stat-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .stat-bar-fill.is-over {
+      background: var(--amber);
+    }
+
+    /* スキル一覧 */
+    .skills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .skill-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid);
+      transition: opacity 0.15s;
+    }
+
+    .skill-box.dimmed {
+      opacity: 0.32;
+    }
+
+    .skill-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .skill-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .skill-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .skill-cond {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(156, 163, 175, 0.45);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .skill-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: #374151;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .empty-text {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--bg-surface);
+      border: 2px dashed var(--border-mid);
+      border-radius: var(--radius-lg);
+      color: var(--text-sub);
+    }
+
+    .empty-state p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    /* フッター */
+    .app-footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       モーダル共通
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(31, 41, 55, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog-sm {
+      max-width: 420px;
+    }
+
+    .modal-dialog-md {
+      max-width: 640px;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      background: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-footer.space-between {
+      justify-content: space-between;
+    }
+
+    /* フォーム内部 */
+    .form-section {
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .form-section:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .form-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .form-hint {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .dynamic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dynamic-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dynamic-row .grow {
+      flex: 1 1 140px;
+    }
+
+    .order-btns {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .color-picker-native {
+      width: 38px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-hex-input {
+      width: 96px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      flex-shrink: 0;
+    }
+
+    .stat-num-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-num-input {
+      width: 82px;
+      text-align: right;
+    }
+
+    .skill-edit-row {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .skill-edit-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skill-edit-cat {
+      width: 150px;
+      font-weight: 700;
+    }
+
+    .skill-edit-cond {
+      width: 170px;
+    }
+
+    /* フォーム内 複数枚画像管理 */
+    .form-images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .form-image-card {
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: #f9fafb;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-image-card.is-main {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 2px rgba(31, 41, 55, 0.15);
+    }
+
+    .form-image-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--bg-frame);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-image-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .form-image-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .main-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* 分類設定モーダル */
+    .cat-edit-row {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-edit-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(31, 41, 55, 0.2);
+      padding: 0;
+    }
+
+    .cat-swatch-btn:hover {
+      transform: scale(1.12);
+    }
+
+    /* ライトボックス（画像拡大表示） */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(17, 24, 39, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(17, 24, 39, 0.65);
+      color: #ffffff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-xl);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: default;
+    }
+
+    .lightbox-caption {
+      margin-top: 12px;
+      color: #f3f4f6;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 70;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--text-main);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* ==========================================================================
+       レスポンシブ
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .main-image-frame {
+        min-height: 360px;
+        max-height: 520px;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+
+      .thumb-strip {
+        max-width: 440px;
+        margin: 0 auto;
+      }
+
+      .collapsed-badges {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .character-card {
+        padding: 16px;
+      }
+
+      .character-card.is-collapsed {
+        padding: 12px 14px;
+      }
+
+      .stats-grid, .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .char-name {
+        font-size: 20px;
+      }
+
+      .collapsed-summary {
+        gap: 10px;
+      }
+
+      .collapsed-memo {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       印刷・PDF出力用スタイル（折りたたみカードも自動で全展開）
+       ========================================================================== */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-header {
+        display: block !important;
+      }
+
+      .container {
+        max-width: none !important;
+        padding: 0 8mm !important;
+      }
+
+      .character-list {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .character-card,
+      .character-card.is-collapsed {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 16px 0 !important;
+        background: #ffffff !important;
+      }
+
+      .collapsed-summary {
+        display: none !important;
+      }
+
+      .card-grid,
+      .character-card.is-collapsed .card-grid {
+        display: grid !important;
+        grid-template-columns: 320px minmax(0, 1fr) !important;
+        gap: 20px !important;
+      }
+
+      .main-image-frame {
+        min-height: 380px !important;
+        max-height: 460px !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー（操作パネル） -->
+  <header class="app-header no-print">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">設</div>
+          <div>
+            <h1 class="brand-title">マンガ登場人物・設定管理ノート</h1>
+            <p class="brand-count">登録数: <strong id="total-count">0</strong> 名</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-add" type="button" class="btn btn-primary">＋ 新規キャラを追加</button>
+          <button id="btn-template-settings" type="button" class="btn" title="新規追加時の初期項目を設定">初期項目設定</button>
+          <button id="btn-category-settings" type="button" class="btn" title="スキル分類と色を設定">分類設定</button>
+          <button id="btn-export" type="button" class="btn" title="JSONファイルとしてバックアップ">JSON出力</button>
+          <label class="btn" title="JSONファイルから復元">
+            JSON読込
+            <input id="input-import" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btn-print" type="button" class="btn" title="印刷またはPDFとして保存">印刷 / PDF</button>
+        </div>
+      </div>
+
+      <!-- 検索・所属フィルタ・基準最大値・一括折りたたみ -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input id="search-input" type="search" class="input search-input" placeholder="名前・ふりがな・基本情報・配色・スキル・メモで検索..." />
+        </div>
+        <select id="filter-affiliation" class="select filter-select">
+          <option value="">すべての所属</option>
+        </select>
+        <div class="stat-max-box" title="個別最大値が未設定のステータスバーの100%基準値">
+          <label for="input-default-stat-max">基準最大値:</label>
+          <input id="input-default-stat-max" type="number" min="1" step="1" value="100" class="stat-max-input" />
+        </div>
+        <div class="bulk-collapse-group">
+          <button id="btn-expand-all" type="button" class="btn btn-sm" title="表示中のキャラクターをすべて展開">すべて展開</button>
+          <button id="btn-collapse-all" type="button" class="btn btn-sm" title="表示中のキャラクターをすべて折りたたむ">すべて折りたたむ</button>
+        </div>
+        <button id="btn-reset-filter" type="button" class="btn btn-sm">条件クリア</button>
+      </div>
+
+      <!-- スキル分類の色凡例・クイックフィルタ -->
+      <div id="category-legend-bar" class="legend-bar"></div>
+    </div>
+  </header>
+
+  <!-- 印刷用ヘッダー -->
+  <div class="print-header container">
+    <div class="print-header-inner">
+      <h1>登場人物・設定資料集</h1>
+      <p id="print-date"></p>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="main-content container">
+    <div id="character-list" class="character-list"></div>
+
+    <div id="empty-state" class="empty-state hidden">
+      <p><strong>該当するキャラクターが見つかりませんでした。</strong></p>
+      <p>検索条件を変更するか、「＋ 新規キャラを追加」から新しく登録してください。</p>
+    </div>
+  </main>
+
+  <footer class="app-footer no-print">
+    すべてのデータ・画像・分類・初期項目テンプレート・折りたたみ状態はブラウザ内（localStorage）に自動保存されます。定期的なJSON出力を推奨します。
+  </footer>
+
+  <!-- 追加・編集モーダル -->
+  <div id="modal-overlay" class="modal-overlay no-print hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">キャラクターを追加</h2>
+        <button id="btn-modal-close" type="button" class="btn btn-icon" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="char-form" class="modal-body">
+        <input type="hidden" id="form-id" />
+
+        <!-- 固定項目（名前・ふりがな・メモ） -->
+        <section class="form-section">
+          <div class="form-row-2" style="margin-bottom: 12px;">
+            <div>
+              <label for="form-name" class="form-label">名前 <span style="color: var(--danger);">*</span></label>
+              <input id="form-name" type="text" required class="input" placeholder="例：アレン・クロフォード" />
+            </div>
+            <div>
+              <label for="form-kana" class="form-label">ふりがな</label>
+              <input id="form-kana" type="text" class="input" placeholder="例：あれん・くろふぉーど" />
+            </div>
+          </div>
+          <div>
+            <label for="form-memo" class="form-label">一言キャッチ / メモ</label>
+            <textarea id="form-memo" rows="2" class="textarea" placeholder="性格・口癖・背景設定などを自由に記入できます。"></textarea>
+          </div>
+        </section>
+
+        <!-- 複数枚画像管理 -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">キャラクター画像（複数登録可・自動リサイズ保存）</span>
+              <p class="form-hint">最大幅900px / JPEG品質0.8 に自動変換されます。メイン画像が一覧の大きな枠に表示されます。</p>
+            </div>
+            <label class="btn btn-sm">
+              ＋ 画像を追加（複数選択可）
+              <input id="form-images-input" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="form-images-container" class="form-images-grid"></div>
+        </section>
+
+        <!-- 基本情報（自由項目） -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">基本情報（項目名＋値を自由に追加・変更）</span>
+              <p class="form-hint">例：所属、役割、年齢、身長、誕生日、出身地、好き・嫌い など</p>
+            </div>
+            <button id="btn-add-profile-field" type="button" class="btn btn-sm">＋ 項目を追加</button>
+          </div>
+          <div id="form-profile-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- 衣装・配色（カラー設定） -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">衣装・配色（カラー設定）</span>
+              <p class="form-hint">カラーピッカーと16進カラーコードが連動します。</p>
+            </div>
+            <button id="btn-add-color" type="button" class="btn btn-sm">＋ 配色を追加</button>
+          </div>
+          <div id="form-colors-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- ステータス -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">ステータス（上限なし・個別最大値が空欄のときは共通基準値を使用）</span>
+              <p class="form-hint">現在の共通基準値: <strong id="form-default-max-hint">100</strong></p>
+            </div>
+            <button id="btn-add-stat" type="button" class="btn btn-sm">＋ 項目を追加</button>
+          </div>
+          <div id="form-stats-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- スキル -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <span class="form-label" style="margin:0;">スキル・能力・魔法</span>
+            <button id="btn-add-skill" type="button" class="btn btn-sm">＋ スキルを追加</button>
+          </div>
+          <div id="form-skills-container" class="dynamic-list"></div>
+        </section>
+      </form>
+
+      <div class="modal-footer">
+        <button id="btn-modal-cancel" type="button" class="btn">キャンセル</button>
+        <button type="submit" form="char-form" class="btn btn-primary">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 初期項目（テンプレート）設定モーダル -->
+  <div id="template-modal" class="modal-overlay no-print hidden">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="template-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="template-modal-title">新規追加時の初期項目（テンプレート）設定</h2>
+          <p class="modal-subtitle">「＋ 新規キャラを追加」を押したときに自動で展開される項目を編集できます。</p>
+        </div>
+        <button id="btn-tpl-close" type="button" class="btn btn-icon" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. 基本情報テンプレート -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">1. 基本情報の初期項目（ラベル名・初期値）</span>
+              <p class="form-hint">例：年齢、所属、役割、身長 など</p>
+            </div>
+            <button id="btn-tpl-add-profile" type="button" class="btn btn-sm">＋ 項目を追加</button>
+          </div>
+          <div id="tpl-profile-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- 2. ステータステンプレート -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">2. ステータスの初期項目（項目名・初期値・個別最大値[任意]）</span>
+              <p class="form-hint">個別最大値を空欄にすると、ヘッダーの共通基準値を使います。</p>
+            </div>
+            <button id="btn-tpl-add-stat" type="button" class="btn btn-sm">＋ 項目を追加</button>
+          </div>
+          <div id="tpl-stats-container" class="dynamic-list"></div>
+        </section>
+
+        <!-- 3. 衣装・配色テンプレート -->
+        <section class="form-section">
+          <div class="form-section-head">
+            <div>
+              <span class="form-label" style="margin:0;">3. 衣装・配色の初期項目（部位名・初期色HEX・初期メモ）</span>
+              <p class="form-hint">例：上着、髪、瞳 など</p>
+            </div>
+            <button id="btn-tpl-add-color" type="button" class="btn btn-sm">＋ 項目を追加</button>
+          </div>
+          <div id="tpl-colors-container" class="dynamic-list"></div>
+        </section>
+      </div>
+
+      <div class="modal-footer space-between">
+        <button id="btn-tpl-reset" type="button" class="btn btn-sm">リセット（初期状態に戻す）</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-tpl-cancel" type="button" class="btn">キャンセル</button>
+          <button id="btn-tpl-save" type="button" class="btn btn-primary">テンプレートを保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 削除確認モーダル -->
+  <div id="confirm-modal" class="modal-overlay no-print hidden">
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>キャラクターを削除しますか？</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0; font-size: 13.5px; color: var(--text-sub);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" type="button" class="btn">キャンセル</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger-solid">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- スキル分類設定モーダル -->
+  <div id="category-modal" class="modal-overlay no-print hidden">
+    <div class="modal-dialog modal-dialog-md" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2>スキル分類設定</h2>
+          <p class="modal-subtitle">分類名の直接変更・色変更・追加・削除ができます。</p>
+        </div>
+        <button id="btn-cat-close" type="button" class="btn btn-icon" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="category-list-container" class="dynamic-list"></div>
+        <button id="btn-add-category" type="button" class="btn" style="border-style: dashed;">＋ 新しい分類を追加</button>
+      </div>
+      <div class="modal-footer space-between">
+        <button id="btn-reset-categories" type="button" class="btn btn-sm">初期分類に戻す</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-cat-cancel" type="button" class="btn">閉じる</button>
+          <button id="btn-cat-save" type="button" class="btn btn-primary">保存して反映</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ライトボックス（画像拡大表示） -->
+  <div id="lightbox-overlay" class="lightbox-overlay no-print hidden" role="dialog" aria-modal="true" aria-label="画像拡大表示">
+    <button id="lightbox-close" type="button" class="lightbox-close" aria-label="拡大表示を閉じる">✕</button>
+    <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast no-print hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'manga_character_sheet_v5';
+      const CATEGORIES_STORAGE_KEY = 'manga_character_categories_v5';
+      const SETTINGS_STORAGE_KEY = 'manga_character_settings_v5';
+      const TEMPLATE_STORAGE_KEY = 'manga_character_template_v5';
+      const COLLAPSED_STORAGE_KEY = 'manga_character_collapsed_v5';
+
+      const PRESET_COLORS = [
+        '#64748b', // Slate (スキル)
+        '#d97706', // Amber (ユニークスキル)
+        '#4f46e5', // Indigo (魔法)
+        '#059669', // Emerald (パッシブ)
+        '#e11d48', // Rose
+        '#0284c7', // Sky
+        '#9333ea', // Purple
+        '#ea580c'  // Orange
+      ];
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'cat_skill', name: 'スキル', color: '#64748b' },
+        { id: 'cat_unique', name: 'ユニークスキル', color: '#d97706' },
+        { id: 'cat_magic', name: '魔法', color: '#4f46e5' },
+        { id: 'cat_passive', name: 'パッシブ', color: '#059669' }
+      ];
+
+      const DEFAULT_TEMPLATE = {
+        profileFields: [
+          { label: '所属', value: '' },
+          { label: '役割', value: '' },
+          { label: '年齢', value: '' },
+          { label: '身長', value: '' }
+        ],
+        stats: [
+          { label: '体力', value: 50, max: null },
+          { label: '筋力', value: 50, max: null },
+          { label: '魔力', value: 50, max: null },
+          { label: '敏捷', value: 50, max: null }
+        ],
+        colors: [
+          { part: '髪', hex: '#1f2937', note: '' },
+          { part: '瞳', hex: '#2563eb', note: '' },
+          { part: '上着', hex: '#64748b', note: '' }
+        ]
+      };
+
+      const DEFAULT_CHARACTERS = [
+        {
+          id: 'char_sample_1',
+          name: 'アレン・クロフォード',
+          kana: 'あれん・くろふぉーど',
+          memo: '「折れない剣より、折れない心を。」魔力適性は低いが、研ぎ澄まされた剣技と稀有なユニークスキルで強敵に立ち向かう主人公。',
+          images: [],
+          profileFields: [
+            { label: '所属', value: '白銀の騎士団' },
+            { label: '役割', value: '勇者候補 / 前衛' },
+            { label: '年齢', value: '18歳' },
+            { label: '身長', value: '176cm' },
+            { label: '誕生日', value: '4月12日' }
+          ],
+          colors: [
+            { part: '髪', hex: '#1f2937', note: '黒に近い濃紺・短め' },
+            { part: '瞳', hex: '#2563eb', note: '澄んだ蒼色' },
+            { part: 'マント', hex: '#cbd5e1', note: '白銀の騎士団制式' },
+            { part: 'ブーツ・ベルト', hex: '#78350f', note: '焦げ茶の革製' }
+          ],
+          stats: [
+            { label: '体力', value: 850, max: 1000 },
+            { label: '筋力', value: 92, max: null },
+            { label: '防御力', value: 72, max: null },
+            { label: '敏捷', value: 86, max: null },
+            { label: '知力', value: 60, max: null },
+            { label: '魔力適性（基礎）', value: 42, max: null }
+          ],
+          skills: [
+            {
+              categoryId: 'cat_skill',
+              name: '蒼閃（そうせん）',
+              condition: 'Lv.4 / 剣技',
+              description: '踏み込みと同時に放つ高速の居合斬り。敵の防御構えを崩す効果がある。'
+            },
+            {
+              categoryId: 'cat_unique',
+              name: '不屈の刃（アンブレイカブル）',
+              condition: 'ユニーク / HP30%以下',
+              description: '瀕死状態に陥ると武器に金色のオーラが宿り、全攻撃が防御無視になる。'
+            },
+            {
+              categoryId: 'cat_passive',
+              name: '危機察知',
+              condition: '常時発動',
+              description: '背後や死角からの殺気・奇襲をコンマ数秒早く感知して回避率を上げる。'
+            }
+          ]
+        },
+        {
+          id: 'char_sample_2',
+          name: 'リゼット・ヴァーミリオン',
+          kana: 'りぜっと・ゔぁーみりおん',
+          memo: '冷静沈着な天才魔導士。古代の失われた星辰魔法を解析し、パーティーの火力と索敵の両面を支える。',
+          images: [],
+          profileFields: [
+            { label: '所属', value: '王立魔導学院' },
+            { label: '役割', value: '筆頭魔導士 / 後衛' },
+            { label: '年齢', value: '19歳' },
+            { label: '身長', value: '162cm' },
+            { label: '誕生日', value: '11月3日' }
+          ],
+          colors: [
+            { part: '髪', hex: '#991b1b', note: '深紅のロングヘア' },
+            { part: '瞳', hex: '#d97706', note: '琥珀色' },
+            { part: 'ローブ', hex: '#312e81', note: '群青・金縁の刺繍入り' },
+            { part: '帽子リボン', hex: '#f8fafc', note: '純白のシルク' }
+          ],
+          stats: [
+            { label: '体力', value: 580, max: 1000 },
+            { label: '筋力', value: 45, max: null },
+            { label: '防御力', value: 66, max: null },
+            { label: '敏捷', value: 72, max: null },
+            { label: '知力', value: 96, max: null },
+            { label: '魔力総量', value: 135, max: null }
+          ],
+          skills: [
+            {
+              categoryId: 'cat_magic',
+              name: '星降る天蓋（アストラルレイン）',
+              condition: '大魔法 / 詠唱4秒',
+              description: '上空に魔方陣を展開し、光の流星群を広範囲に降り注がせる殲滅魔法。'
+            },
+            {
+              categoryId: 'cat_magic',
+              name: '鏡面結界',
+              condition: '防御魔法 / MP消費中',
+              description: '正面からの遠距離魔法を1度だけ完全に反射する半透明の障壁を展開する。'
+            },
+            {
+              categoryId: 'cat_passive',
+              name: '魔力循環',
+              condition: '常時発動',
+              description: '静止状態の間、周囲の大気から魔力を自動吸収しMP回復速度が2倍になる。'
+            }
+          ]
+        },
+        {
+          id: 'char_sample_3',
+          name: 'バルド・アイアンハイド',
+          kana: 'ばるど・あいあんはいど',
+          memo: '「良い鎧は命を繋ぐ。俺の後ろに立ってろ。」豪快な兄貴肌のドワーフ混血。戦場での応急修理もこなす頼れる前衛。',
+          images: [],
+          profileFields: [
+            { label: '所属', value: '黒鉄ギルド' },
+            { label: '役割', value: '重装鍛冶師 / タンク' },
+            { label: '年齢', value: '36歳' },
+            { label: '身長', value: '194cm' },
+            { label: '誕生日', value: '8月21日' }
+          ],
+          colors: [
+            { part: '髪・髭', hex: '#7c2d12', note: '赤茶色・三つ編み' },
+            { part: '重鎧', hex: '#475569', note: '黒鉄の艶消し鋼' },
+            { part: 'インナー', hex: '#1c1917', note: '炭黒の耐火布' },
+            { part: '大槌アクセント', hex: '#ea580c', note: '炉熱を帯びた橙色' }
+          ],
+          stats: [
+            { label: '体力', value: 1200, max: 1500 },
+            { label: '筋力', value: 88, max: null },
+            { label: '防御力', value: 96, max: null },
+            { label: '敏捷', value: 40, max: null },
+            { label: '鍛冶・製作技術', value: 98, max: null },
+            { label: '魔力', value: 52, max: null }
+          ],
+          skills: [
+            {
+              categoryId: 'cat_skill',
+              name: '大地割り',
+              condition: 'Lv.5 / 大槌技',
+              description: '地面を強打して衝撃波を放ち、周囲の敵をまとめて怯ませる。'
+            },
+            {
+              categoryId: 'cat_unique',
+              name: '神工鬼斧（マスターフォージ）',
+              condition: 'ユニーク / 戦闘外',
+              description: '損傷した武具を素材なしで修復し、一時的に性能を1ランク引き上げる。'
+            },
+            {
+              categoryId: 'cat_passive',
+              name: '鉄壁の体躯',
+              condition: '常時発動',
+              description: '吹き飛ばし・スタン効果を無効化し、物理ダメージを常時15%軽減する。'
+            }
+          ]
+        }
+      ];
+
+      // 状態
+      let characters = [];
+      let skillCategories = [];
+      let fieldTemplate = null;
+      let defaultStatMax = 100;
+      let collapsedIds = [];
+      let activeCategoryFilter = '';
+      let activeImageIndexByChar = {};
+      let editingImages = [];
+      let pendingDeleteId = null;
+      let toastTimer = null;
+
+      // DOM参照
+      const listEl = document.getElementById('character-list');
+      const emptyStateEl = document.getElementById('empty-state');
+      const totalCountEl = document.getElementById('total-count');
+      const searchInputEl = document.getElementById('search-input');
+      const filterAffiliationEl = document.getElementById('filter-affiliation');
+      const defaultStatMaxInputEl = document.getElementById('input-default-stat-max');
+      const formDefaultMaxHintEl = document.getElementById('form-default-max-hint');
+      const categoryLegendBarEl = document.getElementById('category-legend-bar');
+      const modalOverlay = document.getElementById('modal-overlay');
+      const modalTitle = document.getElementById('modal-title');
+      const charForm = document.getElementById('char-form');
+      const templateModal = document.getElementById('template-modal');
+      const confirmModal = document.getElementById('confirm-modal');
+      const categoryModal = document.getElementById('category-modal');
+      const lightboxOverlay = document.getElementById('lightbox-overlay');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+      const toastEl = document.getElementById('toast');
+
+      // ユーティリティ
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeHex(hex, fallback) {
+        const fb = fallback || '#64748b';
+        if (!hex) return fb;
+        const clean = String(hex).trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(clean)) return clean.toLowerCase();
+        if (/^[0-9a-fA-F]{6}$/.test(clean)) return '#' + clean.toLowerCase();
+        if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+          const s = clean.slice(1);
+          return ('#' + s[0] + s[0] + s[1] + s[1] + s[2] + s[2]).toLowerCase();
+        }
+        return fb;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const norm = normalizeHex(hex, '#64748b').slice(1);
+        const r = parseInt(norm.slice(0, 2), 16) || 100;
+        const g = parseInt(norm.slice(2, 4), 16) || 116;
+        const b = parseInt(norm.slice(4, 6), 16) || 139;
+        return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + (alpha === undefined ? 0.08 : alpha) + ')';
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add('hidden');
+        }, 2600);
+      }
+
+      function cloneDeep(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function getCategoryById(id) {
+        for (let i = 0; i < skillCategories.length; i++) {
+          if (skillCategories[i].id === id) return skillCategories[i];
+        }
+        return skillCategories[0] || { id: 'cat_default', name: 'スキル', color: '#64748b' };
+      }
+
+      function getAffiliationValue(char) {
+        const fields = char.profileFields || [];
+        for (let i = 0; i < fields.length; i++) {
+          const lbl = (fields[i].label || '').trim();
+          if (lbl === '所属' || lbl === '所属・役割' || lbl === '組織' || lbl === 'チーム') {
+            return (fields[i].value || '').trim();
+          }
+        }
+        return '';
+      }
+
+      // 折りたたみ状態ヘルパー
+      function isCollapsed(charId) {
+        return collapsedIds.indexOf(charId) !== -1;
+      }
+
+      function toggleCollapse(charId) {
+        const idx = collapsedIds.indexOf(charId);
+        if (idx === -1) {
+          collapsedIds.push(charId);
+        } else {
+          collapsedIds.splice(idx, 1);
+        }
+        saveCollapsedState();
+        renderList();
+      }
+
+      function getFilteredCharacters() {
+        const query = searchInputEl.value.trim().toLowerCase();
+        const filterAff = filterAffiliationEl.value;
+
+        return characters
+          .map(function (char, index) { return { char: char, index: index }; })
+          .filter(function (item) {
+            const char = item.char;
+            if (filterAff && getAffiliationValue(char) !== filterAff) {
+              return false;
+            }
+            if (activeCategoryFilter) {
+              const hasCat = (char.skills || []).some(function (s) {
+                const cid = s.categoryId || (skillCategories[0] && skillCategories[0].id);
+                return cid === activeCategoryFilter;
+              });
+              if (!hasCat) return false;
+            }
+            if (!query) return true;
+            const parts = [char.name, char.kana, char.memo];
+            (char.profileFields || []).forEach(function (pf) { parts.push(pf.label, pf.value); });
+            (char.colors || []).forEach(function (cl) { parts.push(cl.part, cl.hex, cl.note); });
+            (char.skills || []).forEach(function (sk) {
+              parts.push(getCategoryById(sk.categoryId).name, sk.name, sk.condition, sk.description);
+            });
+            return parts.join(' ').toLowerCase().indexOf(query) !== -1;
+          });
+      }
+
+      // テンプレート正規化
+      function normalizeTemplate(raw) {
+        const src = raw && typeof raw === 'object' ? raw : {};
+        return {
+          profileFields: Array.isArray(src.profileFields)
+            ? src.profileFields.map(function (pf) {
+                return {
+                  label: pf && pf.label !== undefined ? String(pf.label) : '',
+                  value: pf && pf.value !== undefined ? String(pf.value) : ''
+                };
+              })
+            : cloneDeep(DEFAULT_TEMPLATE.profileFields),
+          stats: Array.isArray(src.stats)
+            ? src.stats.map(function (st) {
+                const rawMax = st && st.max !== null && st.max !== undefined && st.max !== '' ? Number(st.max) : null;
+                return {
+                  label: st && st.label !== undefined ? String(st.label) : '',
+                  value: st && st.value !== undefined && st.value !== '' ? Math.max(0, Number(st.value) || 0) : 50,
+                  max: Number.isFinite(rawMax) && rawMax > 0 ? rawMax : null
+                };
+              })
+            : cloneDeep(DEFAULT_TEMPLATE.stats),
+          colors: Array.isArray(src.colors)
+            ? src.colors.map(function (cl) {
+                return {
+                  part: cl && cl.part !== undefined ? String(cl.part) : '',
+                  hex: normalizeHex(cl && cl.hex, '#64748b'),
+                  note: cl && cl.note !== undefined ? String(cl.note) : ''
+                };
+              })
+            : cloneDeep(DEFAULT_TEMPLATE.colors)
+        };
+      }
+
+      // 旧データ形式の互換変換
+      function normalizeCharacter(raw) {
+        const c = Object.assign({}, raw);
+        if (!Array.isArray(c.profileFields)) {
+          const pf = [];
+          if (c.affiliation) pf.push({ label: '所属', value: c.affiliation });
+          if (c.age) pf.push({ label: '年齢', value: c.age });
+          if (c.height) pf.push({ label: '身長', value: c.height });
+          if (c.birthday) pf.push({ label: '誕生日', value: c.birthday });
+          c.profileFields = pf;
+        }
+        if (!Array.isArray(c.colors)) {
+          c.colors = [];
+        }
+        if (!Array.isArray(c.images)) {
+          c.images = c.image ? [{ dataUrl: c.image, caption: 'メイン画像' }] : [];
+        }
+        if (!Array.isArray(c.stats)) {
+          c.stats = [];
+        }
+        if (!Array.isArray(c.skills)) {
+          c.skills = [];
+        }
+        return c;
+      }
+
+      // localStorage 読み書き
+      function loadCollapsedState() {
+        try {
+          const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              collapsedIds = parsed.filter(function (id) { return typeof id === 'string'; });
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        collapsedIds = [];
+      }
+
+      function saveCollapsedState() {
+        try {
+          localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(collapsedIds));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const num = Number(parsed && parsed.defaultStatMax);
+            if (Number.isFinite(num) && num > 0) {
+              defaultStatMax = Math.round(num);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        defaultStatMax = 100;
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ defaultStatMax: defaultStatMax }));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function loadTemplate() {
+        try {
+          const raw = localStorage.getItem(TEMPLATE_STORAGE_KEY);
+          if (raw) {
+            fieldTemplate = normalizeTemplate(JSON.parse(raw));
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        fieldTemplate = cloneDeep(DEFAULT_TEMPLATE);
+        saveTemplate();
+      }
+
+      function saveTemplate() {
+        try {
+          localStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(fieldTemplate));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function loadCategories() {
+        try {
+          const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              skillCategories = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        skillCategories = cloneDeep(DEFAULT_CATEGORIES);
+        saveCategories();
+      }
+
+      function saveCategories() {
+        try {
+          localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(skillCategories));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function loadCharacters() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              characters = parsed.map(normalizeCharacter);
+              return;
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        characters = DEFAULT_CHARACTERS.map(function (c) {
+          return normalizeCharacter(cloneDeep(c));
+        });
+        saveCharacters();
+      }
+
+      function saveCharacters() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(characters));
+        } catch (err) {
+          console.error(err);
+          showToast('保存容量の上限に達した可能性があります。不要な画像を削除してください。');
+        }
+      }
+
+      // 画像リサイズ（最大幅900px / JPEG品質0.8）
+      function resizeImageFile(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const img = new Image();
+            img.onload = function () {
+              const maxWidth = 900;
+              let width = img.width;
+              let height = img.height;
+              if (width > maxWidth) {
+                height = Math.round(height * (maxWidth / width));
+                width = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // 所属フィルタ更新
+      function updateAffiliationFilterOptions() {
+        const currentVal = filterAffiliationEl.value;
+        const set = new Set();
+        characters.forEach(function (c) {
+          const aff = getAffiliationValue(c);
+          if (aff) set.add(aff);
+        });
+        const list = Array.from(set);
+        filterAffiliationEl.innerHTML = '<option value="">すべての所属</option>' +
+          list.map(function (a) {
+            return '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>';
+          }).join('');
+        if (list.indexOf(currentVal) !== -1) {
+          filterAffiliationEl.value = currentVal;
+        }
+      }
+
+      // 分類凡例バー描画
+      function renderCategoryLegend() {
+        const isAll = !activeCategoryFilter;
+        let html = '<span class="legend-label">スキル分類:</span>';
+        html += '<button type="button" class="legend-pill" data-cat-filter="" style="' +
+          (isAll ? 'background:#1f2937;color:#fff;border-color:#1f2937;' : '') +
+          '">すべて表示</button>';
+
+        skillCategories.forEach(function (cat) {
+          const active = activeCategoryFilter === cat.id;
+          const bg = active ? cat.color : hexToRgba(cat.color, 0.1);
+          const color = active ? '#ffffff' : cat.color;
+          const dotColor = active ? '#ffffff' : cat.color;
+          html += '<button type="button" class="legend-pill" data-cat-filter="' + escapeHtml(cat.id) +
+            '" style="background:' + bg + ';color:' + color + ';border-color:' + escapeHtml(cat.color) + ';">' +
+            '<span class="legend-dot" style="background:' + dotColor + ';"></span>' +
+            escapeHtml(cat.name) + '</button>';
+        });
+        categoryLegendBarEl.innerHTML = html;
+
+        categoryLegendBarEl.querySelectorAll('.legend-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-cat-filter');
+            if (!id) {
+              activeCategoryFilter = '';
+            } else {
+              activeCategoryFilter = activeCategoryFilter === id ? '' : id;
+            }
+            renderCategoryLegend();
+            renderList();
+          });
+        });
+      }
+
+      // ライトボックス開閉
+      function openLightbox(src, caption) {
+        if (!src) return;
+        lightboxImg.src = src;
+        lightboxImg.alt = caption || '';
+        lightboxCaption.textContent = caption || '';
+        lightboxOverlay.classList.remove('hidden');
+      }
+
+      function closeLightbox() {
+        lightboxOverlay.classList.add('hidden');
+        lightboxImg.src = '';
+        lightboxCaption.textContent = '';
+      }
+
+      // キャラクター一覧描画
+      function renderList() {
+        totalCountEl.textContent = characters.length;
+        const filtered = getFilteredCharacters();
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '';
+          listEl.classList.add('hidden');
+          emptyStateEl.classList.remove('hidden');
+          return;
+        }
+
+        listEl.classList.remove('hidden');
+        emptyStateEl.classList.add('hidden');
+
+        listEl.innerHTML = filtered.map(function (item) {
+          const char = item.char;
+          const index = item.index;
+          const isFirst = index === 0;
+          const isLast = index === characters.length - 1;
+          const collapsed = isCollapsed(char.id);
+
+          // 画像表示エリア
+          const imgs = char.images || [];
+          let activeIdx = activeImageIndexByChar[char.id] || 0;
+          if (activeIdx >= imgs.length) activeIdx = 0;
+          activeImageIndexByChar[char.id] = activeIdx;
+
+          const tinyThumbHtml = imgs.length > 0
+            ? '<img src="' + escapeHtml(imgs[0].dataUrl) + '" alt="' + escapeHtml(char.name) + '" />'
+            : '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4">' +
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />' +
+              '</svg>';
+
+          const aff = getAffiliationValue(char);
+          const skillCount = (char.skills || []).length;
+          const colorDots = (char.colors || []).slice(0, 5).map(function (cl) {
+            return '<span class="summary-color-dot" style="background:' + escapeHtml(normalizeHex(cl.hex, '#64748b')) + ';" title="' + escapeHtml(cl.part || '') + '"></span>';
+          }).join('');
+
+          const collapsedSummaryHtml =
+            '<div class="collapsed-summary no-print" data-action="toggle-collapse-header" data-char-id="' + escapeHtml(char.id) + '">' +
+              '<button type="button" class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse" data-char-id="' + escapeHtml(char.id) + '" aria-expanded="false" aria-label="' + escapeHtml(char.name) + 'の設定を展開" title="展開する">▶</button>' +
+              '<div class="collapsed-thumb">' + tinyThumbHtml + '</div>' +
+              '<div class="collapsed-main">' +
+                '<div class="collapsed-title-row">' +
+                  '<span class="collapsed-name">' + escapeHtml(char.name) + '</span>' +
+                  (char.kana ? '<span class="collapsed-kana">' + escapeHtml(char.kana) + '</span>' : '') +
+                '</div>' +
+                (char.memo ? '<p class="collapsed-memo">' + escapeHtml(char.memo) + '</p>' : '') +
+              '</div>' +
+              '<div class="collapsed-badges">' +
+                (aff ? '<span class="summary-badge">' + escapeHtml(aff) + '</span>' : '') +
+                '<span class="summary-badge">スキル ' + skillCount + '</span>' +
+                (colorDots ? '<span class="summary-color-dots">' + colorDots + '</span>' : '') +
+              '</div>' +
+              '<div class="card-actions no-print">' +
+                '<button type="button" class="btn btn-icon" data-action="move-up" data-index="' + index + '"' + (isFirst ? ' disabled' : '') + ' title="上へ移動">↑</button>' +
+                '<button type="button" class="btn btn-icon" data-action="move-down" data-index="' + index + '"' + (isLast ? ' disabled' : '') + ' title="下へ移動">↓</button>' +
+                '<button type="button" class="btn btn-sm" data-action="edit" data-char-id="' + escapeHtml(char.id) + '">編集</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-action="delete" data-char-id="' + escapeHtml(char.id) + '">削除</button>' +
+              '</div>' +
+            '</div>';
+
+          let imageAreaHtml = '';
+          if (imgs.length > 0) {
+            const mainImg = imgs[activeIdx];
+            imageAreaHtml +=
+              '<div class="main-image-frame has-image" data-action="zoom-image" data-char-id="' + escapeHtml(char.id) + '" data-img-index="' + activeIdx + '">' +
+                '<img src="' + escapeHtml(mainImg.dataUrl) + '" alt="' + escapeHtml(mainImg.caption || char.name) + '" />' +
+                (mainImg.caption ? '<div class="image-caption-bar">' + escapeHtml(mainImg.caption) + '</div>' : '') +
+                '<span class="zoom-hint no-print">クリックで拡大</span>' +
+              '</div>';
+            if (imgs.length > 1) {
+              imageAreaHtml += '<div class="thumb-strip no-print">' +
+                imgs.map(function (im, i) {
+                  return '<button type="button" class="thumb-btn' + (i === activeIdx ? ' active' : '') +
+                    '" data-action="switch-thumb" data-char-id="' + escapeHtml(char.id) +
+                    '" data-img-index="' + i + '" title="' + escapeHtml(im.caption || ('画像 ' + (i + 1))) + '">' +
+                    '<img src="' + escapeHtml(im.dataUrl) + '" alt="' + escapeHtml(im.caption || '') + '" />' +
+                  '</button>';
+                }).join('') +
+              '</div>';
+            }
+          } else {
+            imageAreaHtml =
+              '<div class="main-image-frame">' +
+                '<div class="no-image-placeholder">' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">' +
+                    '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />' +
+                  '</svg>' +
+                  '<span style="font-size:12px; font-weight:700;">NO IMAGE</span>' +
+                '</div>' +
+              '</div>';
+          }
+
+          // 基本情報フィールド
+          const profileHtml = (char.profileFields && char.profileFields.length > 0)
+            ? '<div class="profile-fields-grid">' +
+                char.profileFields.map(function (pf) {
+                  return '<div class="profile-chip">' +
+                    '<span class="profile-chip-label">' + escapeHtml(pf.label) + ':</span>' +
+                    '<span class="profile-chip-value">' + escapeHtml(pf.value) + '</span>' +
+                  '</div>';
+                }).join('') +
+              '</div>'
+            : '';
+
+          // 衣装・配色
+          const colorsHtml = (char.colors && char.colors.length > 0)
+            ? '<div class="color-grid">' +
+                char.colors.map(function (cl) {
+                  const hex = normalizeHex(cl.hex, '#64748b');
+                  return '<div class="color-item">' +
+                    '<div class="color-swatch" style="background:' + escapeHtml(hex) + ';"></div>' +
+                    '<div class="color-meta">' +
+                      '<div class="color-part">' + escapeHtml(cl.part || '部位未設定') + '</div>' +
+                      '<div class="color-code">' + escapeHtml(hex.toUpperCase()) + '</div>' +
+                      (cl.note ? '<div class="color-note">' + escapeHtml(cl.note) + '</div>' : '') +
+                    '</div>' +
+                  '</div>';
+                }).join('') +
+              '</div>'
+            : '<p class="empty-text">配色設定なし</p>';
+
+          // ステータス
+          const statsHtml = (char.stats && char.stats.length > 0)
+            ? '<div class="stats-grid">' +
+                char.stats.map(function (st) {
+                  const val = Math.max(0, Number(st.value) || 0);
+                  const hasCustomMax = st.max !== null && st.max !== undefined && st.max !== '' && Number(st.max) > 0;
+                  const refMax = hasCustomMax ? Number(st.max) : defaultStatMax;
+                  const pct = Math.max(0, Math.min(100, Math.round((val / refMax) * 100)));
+                  const isOver = val > refMax;
+                  const displayVal = hasCustomMax ? (val + ' / ' + refMax) : String(val);
+                  return '<div class="stat-item">' +
+                    '<div class="stat-top">' +
+                      '<span class="stat-label-text">' + escapeHtml(st.label) + '</span>' +
+                      '<span class="stat-value-text' + (isOver ? ' is-over' : '') + '">' + escapeHtml(displayVal) + '</span>' +
+                    '</div>' +
+                    '<div class="stat-bar-track" title="' + val + ' / ' + refMax + '">' +
+                      '<div class="stat-bar-fill' + (isOver ? ' is-over' : '') + '" style="width:' + pct + '%;"></div>' +
+                    '</div>' +
+                  '</div>';
+                }).join('') +
+              '</div>'
+            : '<p class="empty-text">ステータス未登録</p>';
+
+          // スキル
+          const skillsHtml = (char.skills && char.skills.length > 0)
+            ? '<div class="skills-list">' +
+                char.skills.map(function (sk) {
+                  const cat = getCategoryById(sk.categoryId);
+                  const dimmed = activeCategoryFilter && cat.id !== activeCategoryFilter;
+                  return '<div class="skill-box' + (dimmed ? ' dimmed' : '') + '" style="background:' +
+                    hexToRgba(cat.color, 0.08) + ';border-color:' + hexToRgba(cat.color, 0.35) +
+                    ';border-left:4px solid ' + escapeHtml(cat.color) + ';">' +
+                    '<div class="skill-head">' +
+                      '<span class="skill-badge" style="background:' + escapeHtml(cat.color) + ';">' + escapeHtml(cat.name) + '</span>' +
+                      '<span class="skill-name">' + escapeHtml(sk.name || '名称未設定') + '</span>' +
+                      (sk.condition ? '<span class="skill-cond">' + escapeHtml(sk.condition) + '</span>' : '') +
+                    '</div>' +
+                    (sk.description ? '<p class="skill-desc">' + escapeHtml(sk.description) + '</p>' : '') +
+                  '</div>';
+                }).join('') +
+              '</div>'
+            : '<p class="empty-text">スキル未登録</p>';
+
+          return '<article class="character-card' + (collapsed ? ' is-collapsed' : '') + '">' +
+            collapsedSummaryHtml +
+            '<div class="card-grid">' +
+              '<div class="image-col">' + imageAreaHtml + '</div>' +
+              '<div class="info-col">' +
+                '<section class="card-section">' +
+                  '<div class="char-header">' +
+                    '<div class="char-title-group">' +
+                      '<button type="button" class="btn btn-icon btn-toggle-collapse no-print" data-action="toggle-collapse" data-char-id="' + escapeHtml(char.id) + '" aria-expanded="true" aria-label="' + escapeHtml(char.name) + 'の設定を折りたたむ" title="折りたたむ" style="margin-top:4px;">▼</button>' +
+                      '<div style="min-width:0;">' +
+                        (char.kana ? '<p class="char-kana">' + escapeHtml(char.kana) + '</p>' : '') +
+                        '<h2 class="char-name">' + escapeHtml(char.name) + '</h2>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="card-actions no-print">' +
+                      '<button type="button" class="btn btn-icon" data-action="move-up" data-index="' + index + '"' + (isFirst ? ' disabled' : '') + ' title="上へ移動">↑</button>' +
+                      '<button type="button" class="btn btn-icon" data-action="move-down" data-index="' + index + '"' + (isLast ? ' disabled' : '') + ' title="下へ移動">↓</button>' +
+                      '<button type="button" class="btn btn-sm" data-action="edit" data-char-id="' + escapeHtml(char.id) + '">編集</button>' +
+                      '<button type="button" class="btn btn-sm btn-danger" data-action="delete" data-char-id="' + escapeHtml(char.id) + '">削除</button>' +
+                    '</div>' +
+                  '</div>' +
+                  profileHtml +
+                  (char.memo ? '<p class="char-memo">' + escapeHtml(char.memo) + '</p>' : '') +
+                '</section>' +
+
+                '<section class="card-section">' +
+                  '<h3 class="section-title">衣装・配色</h3>' +
+                  colorsHtml +
+                '</section>' +
+
+                '<section class="card-section">' +
+                  '<h3 class="section-title">ステータス</h3>' +
+                  statsHtml +
+                '</section>' +
+
+                '<section class="card-section">' +
+                  '<h3 class="section-title">スキル・能力</h3>' +
+                  skillsHtml +
+                '</section>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      // フォーム内 複数枚画像描画
+      function renderFormImages() {
+        const container = document.getElementById('form-images-container');
+        if (editingImages.length === 0) {
+          container.innerHTML = '<p class="empty-text" style="grid-column:1/-1;">画像はまだ登録されていません。「＋ 画像を追加」から複数選択できます。</p>';
+          return;
+        }
+        container.innerHTML = editingImages.map(function (im, idx) {
+          const isMain = idx === 0;
+          return '<div class="form-image-card' + (isMain ? ' is-main' : '') + '">' +
+            '<div class="form-image-thumb">' +
+              '<img src="' + escapeHtml(im.dataUrl) + '" alt="" />' +
+            '</div>' +
+            '<input type="text" class="input" data-img-caption="' + idx + '" value="' + escapeHtml(im.caption || '') + '" placeholder="キャプション（任意）" style="font-size:11px; padding:4px 6px;" />' +
+            '<div class="form-image-actions">' +
+              (isMain
+                ? '<span class="main-badge">メイン</span>'
+                : '<button type="button" class="btn btn-sm" data-img-main="' + idx + '" style="font-size:10px; padding:3px 6px;">メインにする</button>') +
+              '<button type="button" class="btn btn-sm btn-danger" data-img-del="' + idx + '" style="font-size:10px; padding:3px 6px;">削除</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        container.querySelectorAll('[data-img-caption]').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            const idx = Number(inp.getAttribute('data-img-caption'));
+            if (editingImages[idx]) editingImages[idx].caption = inp.value;
+          });
+        });
+        container.querySelectorAll('[data-img-main]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = Number(btn.getAttribute('data-img-main'));
+            if (idx > 0 && editingImages[idx]) {
+              const moved = editingImages.splice(idx, 1)[0];
+              editingImages.unshift(moved);
+              renderFormImages();
+            }
+          });
+        });
+        container.querySelectorAll('[data-img-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = Number(btn.getAttribute('data-img-del'));
+            editingImages.splice(idx, 1);
+            renderFormImages();
+          });
+        });
+      }
+
+      // 並び替えボタン生成ヘルパー（テンプレートモーダル用）
+      function attachOrderControls(row, container) {
+        const upBtn = row.querySelector('.row-move-up');
+        const downBtn = row.querySelector('.row-move-down');
+        if (upBtn) {
+          upBtn.addEventListener('click', function () {
+            const prev = row.previousElementSibling;
+            if (prev) container.insertBefore(row, prev);
+          });
+        }
+        if (downBtn) {
+          downBtn.addEventListener('click', function () {
+            const next = row.nextElementSibling;
+            if (next) container.insertBefore(next, row);
+          });
+        }
+      }
+
+      // フォーム行追加ヘルパー
+      function addProfileFieldRow(label, value, targetId, withOrder) {
+        const container = document.getElementById(targetId || 'form-profile-container');
+        const row = document.createElement('div');
+        row.className = 'dynamic-row ' + (withOrder ? 'tpl-profile-row' : 'profile-edit-row');
+        row.innerHTML =
+          '<input type="text" class="input pf-label" style="width:150px; font-weight:700;" placeholder="項目名（例: 所属）" value="' + escapeHtml(label || '') + '" />' +
+          '<input type="text" class="input grow pf-value" placeholder="' + (withOrder ? '初期値（任意）' : '内容（例: 白銀の騎士団）') + '" value="' + escapeHtml(value || '') + '" />' +
+          (withOrder
+            ? '<span class="order-btns">' +
+                '<button type="button" class="btn btn-icon row-move-up" title="上へ">↑</button>' +
+                '<button type="button" class="btn btn-icon row-move-down" title="下へ">↓</button>' +
+              '</span>'
+            : '') +
+          '<button type="button" class="btn btn-icon btn-danger row-del" title="削除">✕</button>';
+        row.querySelector('.row-del').addEventListener('click', function () { row.remove(); });
+        if (withOrder) attachOrderControls(row, container);
+        container.appendChild(row);
+      }
+
+      function addColorRow(part, hex, note, targetId, withOrder) {
+        const container = document.getElementById(targetId || 'form-colors-container');
+        const normHex = normalizeHex(hex, '#1f2937');
+        const row = document.createElement('div');
+        row.className = 'dynamic-row ' + (withOrder ? 'tpl-color-row' : 'color-edit-row');
+        row.innerHTML =
+          '<input type="color" class="color-picker-native cl-picker" value="' + escapeHtml(normHex) + '" title="色を選択" />' +
+          '<input type="text" class="input color-hex-input cl-hex" value="' + escapeHtml(normHex.toUpperCase()) + '" placeholder="#1F2937" />' +
+          '<input type="text" class="input cl-part" style="width:130px; font-weight:700;" placeholder="部位（例: 髪、上着）" value="' + escapeHtml(part || '') + '" />' +
+          '<input type="text" class="input grow cl-note" placeholder="' + (withOrder ? '初期メモ（任意）' : 'メモ（任意）') + '" value="' + escapeHtml(note || '') + '" />' +
+          (withOrder
+            ? '<span class="order-btns">' +
+                '<button type="button" class="btn btn-icon row-move-up" title="上へ">↑</button>' +
+                '<button type="button" class="btn btn-icon row-move-down" title="下へ">↓</button>' +
+              '</span>'
+            : '') +
+          '<button type="button" class="btn btn-icon btn-danger row-del" title="削除">✕</button>';
+
+        const picker = row.querySelector('.cl-picker');
+        const hexInput = row.querySelector('.cl-hex');
+        picker.addEventListener('input', function () {
+          hexInput.value = picker.value.toUpperCase();
+        });
+        hexInput.addEventListener('input', function () {
+          const val = hexInput.value.trim();
+          if (/^#?[0-9a-fA-F]{6}$/.test(val)) {
+            picker.value = normalizeHex(val, picker.value);
+          }
+        });
+        row.querySelector('.row-del').addEventListener('click', function () { row.remove(); });
+        if (withOrder) attachOrderControls(row, container);
+        container.appendChild(row);
+      }
+
+      function addStatRow(label, value, max, targetId, withOrder) {
+        const container = document.getElementById(targetId || 'form-stats-container');
+        const maxVal = (max !== null && max !== undefined && max !== '') ? max : '';
+        const row = document.createElement('div');
+        row.className = 'dynamic-row ' + (withOrder ? 'tpl-stat-row' : 'stat-edit-row');
+        row.innerHTML =
+          '<input type="text" class="input grow st-label" style="font-weight:700;" placeholder="項目名（例: 体力、筋力）" value="' + escapeHtml(label || '') + '" />' +
+          '<div class="stat-num-group">' +
+            '<input type="number" min="0" step="1" class="input stat-num-input st-value" placeholder="値" value="' + escapeHtml(value !== undefined ? value : 50) + '" />' +
+            '<span style="color:var(--text-muted); font-weight:700;">/</span>' +
+            '<input type="number" min="1" step="1" class="input stat-num-input st-max" placeholder="' + escapeHtml(defaultStatMax) + '" value="' + escapeHtml(maxVal) + '" />' +
+          '</div>' +
+          (withOrder
+            ? '<span class="order-btns">' +
+                '<button type="button" class="btn btn-icon row-move-up" title="上へ">↑</button>' +
+                '<button type="button" class="btn btn-icon row-move-down" title="下へ">↓</button>' +
+              '</span>'
+            : '') +
+          '<button type="button" class="btn btn-icon btn-danger row-del" title="削除">✕</button>';
+        row.querySelector('.row-del').addEventListener('click', function () { row.remove(); });
+        if (withOrder) attachOrderControls(row, container);
+        container.appendChild(row);
+      }
+
+      function addSkillRow(categoryId, name, condition, description) {
+        const container = document.getElementById('form-skills-container');
+        const hasCat = skillCategories.some(function (c) { return c.id === categoryId; });
+        const selectedId = hasCat ? categoryId : (skillCategories[0] ? skillCategories[0].id : '');
+        const selectedCat = getCategoryById(selectedId);
+
+        const row = document.createElement('div');
+        row.className = 'skill-edit-row';
+        row.style.background = hexToRgba(selectedCat.color, 0.08);
+        row.style.borderColor = hexToRgba(selectedCat.color, 0.35);
+        row.style.borderLeft = '4px solid ' + selectedCat.color;
+
+        const optionsHtml = skillCategories.map(function (cat) {
+          return '<option value="' + escapeHtml(cat.id) + '"' + (cat.id === selectedId ? ' selected' : '') + '>' + escapeHtml(cat.name) + '</option>';
+        }).join('');
+
+        row.innerHTML =
+          '<div class="skill-edit-top">' +
+            '<select class="select skill-edit-cat sk-cat">' + optionsHtml + '</select>' +
+            '<input type="text" class="input sk-name" style="flex:1 1 160px; font-weight:700;" placeholder="スキル名" value="' + escapeHtml(name || '') + '" />' +
+            '<input type="text" class="input skill-edit-cond sk-cond" placeholder="Lv / 条件（任意）" value="' + escapeHtml(condition || '') + '" />' +
+            '<button type="button" class="btn btn-icon btn-danger" title="削除">✕</button>' +
+          '</div>' +
+          '<textarea rows="2" class="textarea sk-desc" placeholder="効果・説明">' + escapeHtml(description || '') + '</textarea>';
+
+        const sel = row.querySelector('.sk-cat');
+        sel.addEventListener('change', function () {
+          const cat = getCategoryById(sel.value);
+          row.style.background = hexToRgba(cat.color, 0.08);
+          row.style.borderColor = hexToRgba(cat.color, 0.35);
+          row.style.borderLeft = '4px solid ' + cat.color;
+        });
+        row.querySelector('button').addEventListener('click', function () { row.remove(); });
+        container.appendChild(row);
+      }
+
+      // キャラ追加・編集モーダル開閉
+      function openAddModal() {
+        modalTitle.textContent = 'キャラクターを追加';
+        charForm.reset();
+        document.getElementById('form-id').value = '';
+        formDefaultMaxHintEl.textContent = defaultStatMax;
+        editingImages = [];
+        renderFormImages();
+
+        document.getElementById('form-profile-container').innerHTML = '';
+        (fieldTemplate.profileFields || []).forEach(function (pf) {
+          addProfileFieldRow(pf.label, pf.value);
+        });
+
+        document.getElementById('form-colors-container').innerHTML = '';
+        (fieldTemplate.colors || []).forEach(function (cl) {
+          addColorRow(cl.part, cl.hex, cl.note);
+        });
+
+        document.getElementById('form-stats-container').innerHTML = '';
+        (fieldTemplate.stats || []).forEach(function (st) {
+          addStatRow(st.label, st.value, st.max);
+        });
+
+        document.getElementById('form-skills-container').innerHTML = '';
+        addSkillRow('', '', '', '');
+
+        modalOverlay.classList.remove('hidden');
+      }
+
+      function openEditModal(id) {
+        const char = characters.find(function (c) { return c.id === id; });
+        if (!char) return;
+        modalTitle.textContent = 'キャラクターを編集';
+        document.getElementById('form-id').value = char.id;
+        document.getElementById('form-name').value = char.name || '';
+        document.getElementById('form-kana').value = char.kana || '';
+        document.getElementById('form-memo').value = char.memo || '';
+        formDefaultMaxHintEl.textContent = defaultStatMax;
+
+        editingImages = (char.images || []).map(function (im) {
+          return { dataUrl: im.dataUrl, caption: im.caption || '' };
+        });
+        renderFormImages();
+
+        document.getElementById('form-profile-container').innerHTML = '';
+        (char.profileFields || []).forEach(function (pf) { addProfileFieldRow(pf.label, pf.value); });
+
+        document.getElementById('form-colors-container').innerHTML = '';
+        (char.colors || []).forEach(function (cl) { addColorRow(cl.part, cl.hex, cl.note); });
+
+        document.getElementById('form-stats-container').innerHTML = '';
+        (char.stats || []).forEach(function (st) { addStatRow(st.label, st.value, st.max); });
+
+        document.getElementById('form-skills-container').innerHTML = '';
+        (char.skills || []).forEach(function (sk) { addSkillRow(sk.categoryId, sk.name, sk.condition, sk.description); });
+
+        modalOverlay.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        modalOverlay.classList.add('hidden');
+      }
+
+      // 初期項目（テンプレート）設定モーダル
+      function renderTemplateModalFields(tpl) {
+        const pContainer = document.getElementById('tpl-profile-container');
+        pContainer.innerHTML = '';
+        (tpl.profileFields || []).forEach(function (pf) {
+          addProfileFieldRow(pf.label, pf.value, 'tpl-profile-container', true);
+        });
+
+        const sContainer = document.getElementById('tpl-stats-container');
+        sContainer.innerHTML = '';
+        (tpl.stats || []).forEach(function (st) {
+          addStatRow(st.label, st.value, st.max, 'tpl-stats-container', true);
+        });
+
+        const cContainer = document.getElementById('tpl-colors-container');
+        cContainer.innerHTML = '';
+        (tpl.colors || []).forEach(function (cl) {
+          addColorRow(cl.part, cl.hex, cl.note, 'tpl-colors-container', true);
+        });
+      }
+
+      function openTemplateModal() {
+        renderTemplateModalFields(fieldTemplate);
+        templateModal.classList.remove('hidden');
+      }
+
+      function closeTemplateModal() {
+        templateModal.classList.add('hidden');
+      }
+
+      // 分類設定モーダル
+      function renderCategoryEditorRow(cat) {
+        const item = cat || {
+          id: 'cat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: '',
+          color: '#0284c7'
+        };
+        const container = document.getElementById('category-list-container');
+        const row = document.createElement('div');
+        row.className = 'cat-edit-row';
+        row.dataset.id = item.id;
+
+        const swatches = PRESET_COLORS.map(function (hex) {
+          return '<button type="button" class="cat-swatch-btn" data-color="' + hex + '" style="background:' + hex + ';" title="' + hex + '"></button>';
+        }).join('');
+
+        row.innerHTML =
+          '<div class="cat-edit-top">' +
+            '<input type="color" class="color-picker-native cat-color" value="' + escapeHtml(normalizeHex(item.color, '#64748b')) + '" />' +
+            '<input type="text" class="input cat-name" style="flex:1; font-weight:700;" placeholder="分類名（例：魔法、ユニークスキル）" value="' + escapeHtml(item.name) + '" />' +
+            '<span class="skill-badge cat-preview" style="background:' + escapeHtml(normalizeHex(item.color, '#64748b')) + ';">' + escapeHtml(item.name || 'プレビュー') + '</span>' +
+            '<button type="button" class="btn btn-icon btn-danger cat-del" title="削除">✕</button>' +
+          '</div>' +
+          '<div class="cat-swatches">' +
+            '<span style="font-size:10px; color:var(--text-muted);">プリセット:</span>' +
+            swatches +
+          '</div>';
+
+        const colorInp = row.querySelector('.cat-color');
+        const nameInp = row.querySelector('.cat-name');
+        const preview = row.querySelector('.cat-preview');
+
+        function updatePreview() {
+          preview.style.background = colorInp.value;
+          preview.textContent = nameInp.value.trim() || 'プレビュー';
+        }
+
+        colorInp.addEventListener('input', updatePreview);
+        nameInp.addEventListener('input', updatePreview);
+        row.querySelectorAll('.cat-swatch-btn').forEach(function (sw) {
+          sw.addEventListener('click', function () {
+            colorInp.value = sw.getAttribute('data-color');
+            updatePreview();
+          });
+        });
+        row.querySelector('.cat-del').addEventListener('click', function () {
+          if (container.querySelectorAll('.cat-edit-row').length <= 1) {
+            showToast('分類は最低1つ必要です。');
+            return;
+          }
+          row.remove();
+        });
+        container.appendChild(row);
+      }
+
+      function openCategoryModal() {
+        const container = document.getElementById('category-list-container');
+        container.innerHTML = '';
+        skillCategories.forEach(renderCategoryEditorRow);
+        categoryModal.classList.remove('hidden');
+      }
+
+      function closeCategoryModal() {
+        categoryModal.classList.add('hidden');
+      }
+
+      // イベント登録
+      function bindEvents() {
+        document.getElementById('btn-add').addEventListener('click', openAddModal);
+        document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+        document.getElementById('btn-modal-cancel').addEventListener('click', closeModal);
+        document.getElementById('btn-add-profile-field').addEventListener('click', function () { addProfileFieldRow('', ''); });
+        document.getElementById('btn-add-color').addEventListener('click', function () { addColorRow('', '#64748b', ''); });
+        document.getElementById('btn-add-stat').addEventListener('click', function () { addStatRow('', 50, ''); });
+        document.getElementById('btn-add-skill').addEventListener('click', function () { addSkillRow('', '', '', ''); });
+        document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+        // 一括展開・折りたたみ（現在表示中のキャラクター対象）
+        document.getElementById('btn-expand-all').addEventListener('click', function () {
+          const visibleIds = getFilteredCharacters().map(function (item) { return item.char.id; });
+          if (visibleIds.length === 0) return;
+          collapsedIds = collapsedIds.filter(function (id) { return visibleIds.indexOf(id) === -1; });
+          saveCollapsedState();
+          renderList();
+          showToast('表示中のキャラクターをすべて展開しました。');
+        });
+
+        document.getElementById('btn-collapse-all').addEventListener('click', function () {
+          const visibleIds = getFilteredCharacters().map(function (item) { return item.char.id; });
+          if (visibleIds.length === 0) return;
+          visibleIds.forEach(function (id) {
+            if (collapsedIds.indexOf(id) === -1) collapsedIds.push(id);
+          });
+          saveCollapsedState();
+          renderList();
+          showToast('表示中のキャラクターをすべて折りたたみました。');
+        });
+
+        // テンプレート設定モーダル
+        document.getElementById('btn-template-settings').addEventListener('click', openTemplateModal);
+        document.getElementById('btn-tpl-close').addEventListener('click', closeTemplateModal);
+        document.getElementById('btn-tpl-cancel').addEventListener('click', closeTemplateModal);
+        document.getElementById('btn-tpl-add-profile').addEventListener('click', function () {
+          addProfileFieldRow('', '', 'tpl-profile-container', true);
+        });
+        document.getElementById('btn-tpl-add-stat').addEventListener('click', function () {
+          addStatRow('', 50, '', 'tpl-stats-container', true);
+        });
+        document.getElementById('btn-tpl-add-color').addEventListener('click', function () {
+          addColorRow('', '#64748b', '', 'tpl-colors-container', true);
+        });
+        document.getElementById('btn-tpl-reset').addEventListener('click', function () {
+          renderTemplateModalFields(DEFAULT_TEMPLATE);
+          showToast('入力欄を初期状態に戻しました。「テンプレートを保存」で確定します。');
+        });
+        document.getElementById('btn-tpl-save').addEventListener('click', function () {
+          const profileFields = Array.from(document.querySelectorAll('#tpl-profile-container .tpl-profile-row'))
+            .map(function (row) {
+              return {
+                label: row.querySelector('.pf-label').value.trim(),
+                value: row.querySelector('.pf-value').value.trim()
+              };
+            })
+            .filter(function (pf) { return pf.label !== '' || pf.value !== ''; });
+
+          const stats = Array.from(document.querySelectorAll('#tpl-stats-container .tpl-stat-row'))
+            .map(function (row) {
+              const rawMax = row.querySelector('.st-max').value.trim();
+              const parsedMax = rawMax !== '' && Number(rawMax) > 0 ? Number(rawMax) : null;
+              return {
+                label: row.querySelector('.st-label').value.trim(),
+                value: Math.max(0, Number(row.querySelector('.st-value').value) || 0),
+                max: parsedMax
+              };
+            })
+            .filter(function (st) { return st.label !== ''; });
+
+          const colors = Array.from(document.querySelectorAll('#tpl-colors-container .tpl-color-row'))
+            .map(function (row) {
+              return {
+                part: row.querySelector('.cl-part').value.trim(),
+                hex: normalizeHex(row.querySelector('.cl-hex').value, row.querySelector('.cl-picker').value),
+                note: row.querySelector('.cl-note').value.trim()
+              };
+            })
+            .filter(function (cl) { return cl.part !== '' || cl.note !== ''; });
+
+          fieldTemplate = {
+            profileFields: profileFields,
+            stats: stats,
+            colors: colors
+          };
+          saveTemplate();
+          closeTemplateModal();
+          showToast('初期項目テンプレートを保存しました。');
+        });
+
+        // 基準最大値
+        defaultStatMaxInputEl.addEventListener('change', function () {
+          const val = Number(defaultStatMaxInputEl.value);
+          if (Number.isFinite(val) && val >= 1) {
+            defaultStatMax = Math.round(val);
+          } else {
+            defaultStatMax = 100;
+            defaultStatMaxInputEl.value = 100;
+          }
+          formDefaultMaxHintEl.textContent = defaultStatMax;
+          saveSettings();
+          renderList();
+          showToast('ステータスの共通基準値を ' + defaultStatMax + ' に更新しました。');
+        });
+
+        // 複数枚画像アップロード
+        document.getElementById('form-images-input').addEventListener('change', async function (e) {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          for (let i = 0; i < files.length; i++) {
+            try {
+              const dataUrl = await resizeImageFile(files[i]);
+              editingImages.push({ dataUrl: dataUrl, caption: '' });
+            } catch (err) {
+              console.error(err);
+              showToast('一部の画像の読み込みに失敗しました。');
+            }
+          }
+          renderFormImages();
+          e.target.value = '';
+        });
+
+        // 一覧のイベント委譲
+        listEl.addEventListener('click', function (e) {
+          const actionBtn = e.target.closest('button[data-action], [data-action="zoom-image"]');
+          if (actionBtn) {
+            const action = actionBtn.getAttribute('data-action');
+            const charId = actionBtn.getAttribute('data-char-id');
+
+            if (action === 'toggle-collapse') {
+              toggleCollapse(charId);
+              return;
+            } else if (action === 'edit') {
+              openEditModal(charId);
+              return;
+            } else if (action === 'delete') {
+              const char = characters.find(function (c) { return c.id === charId; });
+              if (!char) return;
+              pendingDeleteId = charId;
+              document.getElementById('confirm-message').textContent = '「' + char.name + '」のデータを完全に削除します。この操作は取り消せません。';
+              confirmModal.classList.remove('hidden');
+              return;
+            } else if (action === 'move-up' || action === 'move-down') {
+              const idx = Number(actionBtn.getAttribute('data-index'));
+              const dest = action === 'move-up' ? idx - 1 : idx + 1;
+              if (dest >= 0 && dest < characters.length) {
+                const tmp = characters[idx];
+                characters[idx] = characters[dest];
+                characters[dest] = tmp;
+                saveCharacters();
+                renderList();
+              }
+              return;
+            } else if (action === 'switch-thumb') {
+              const imgIdx = Number(actionBtn.getAttribute('data-img-index'));
+              activeImageIndexByChar[charId] = imgIdx;
+              renderList();
+              return;
+            } else if (action === 'zoom-image') {
+              const char = characters.find(function (c) { return c.id === charId; });
+              const imgIdx = Number(actionBtn.getAttribute('data-img-index'));
+              if (char && char.images && char.images[imgIdx]) {
+                const im = char.images[imgIdx];
+                openLightbox(im.dataUrl, im.caption || char.name);
+              }
+              return;
+            }
+          }
+
+          // 折りたたみ時のサマリー行クリック（ボタン以外）で展開
+          const collapsedHeader = e.target.closest('[data-action="toggle-collapse-header"]');
+          if (collapsedHeader && !e.target.closest('.card-actions')) {
+            const charId = collapsedHeader.getAttribute('data-char-id');
+            if (charId) toggleCollapse(charId);
+          }
+        });
+
+        // ライトボックス閉じる
+        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+        lightboxOverlay.addEventListener('click', function (e) {
+          if (e.target === lightboxOverlay) closeLightbox();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !lightboxOverlay.classList.contains('hidden')) {
+            closeLightbox();
+          }
+        });
+
+        // 検索・フィルタ
+        searchInputEl.addEventListener('input', renderList);
+        filterAffiliationEl.addEventListener('change', renderList);
+        document.getElementById('btn-reset-filter').addEventListener('click', function () {
+          searchInputEl.value = '';
+          filterAffiliationEl.value = '';
+          activeCategoryFilter = '';
+          renderCategoryLegend();
+          renderList();
+        });
+
+        // 分類設定モーダル
+        document.getElementById('btn-category-settings').addEventListener('click', openCategoryModal);
+        document.getElementById('btn-cat-close').addEventListener('click', closeCategoryModal);
+        document.getElementById('btn-cat-cancel').addEventListener('click', closeCategoryModal);
+        document.getElementById('btn-add-category').addEventListener('click', function () { renderCategoryEditorRow(null); });
+        document.getElementById('btn-reset-categories').addEventListener('click', function () {
+          const container = document.getElementById('category-list-container');
+          container.innerHTML = '';
+          DEFAULT_CATEGORIES.forEach(renderCategoryEditorRow);
+        });
+        document.getElementById('btn-cat-save').addEventListener('click', function () {
+          const updated = Array.from(document.querySelectorAll('.cat-edit-row'))
+            .map(function (row) {
+              return {
+                id: row.dataset.id,
+                name: row.querySelector('.cat-name').value.trim(),
+                color: normalizeHex(row.querySelector('.cat-color').value, '#64748b')
+              };
+            })
+            .filter(function (c) { return c.name !== ''; });
+
+          if (updated.length === 0) {
+            showToast('有効な分類名を1つ以上入力してください。');
+            return;
+          }
+          skillCategories = updated;
+          if (activeCategoryFilter && !skillCategories.some(function (c) { return c.id === activeCategoryFilter; })) {
+            activeCategoryFilter = '';
+          }
+          saveCategories();
+          renderCategoryLegend();
+          renderList();
+          closeCategoryModal();
+          showToast('スキル分類を保存しました。');
+        });
+
+        // フォーム保存
+        charForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('form-id').value;
+          const name = document.getElementById('form-name').value.trim();
+          if (!name) {
+            showToast('名前を入力してください。');
+            return;
+          }
+
+          const profileFields = Array.from(document.querySelectorAll('.profile-edit-row'))
+            .map(function (row) {
+              return {
+                label: row.querySelector('.pf-label').value.trim(),
+                value: row.querySelector('.pf-value').value.trim()
+              };
+            })
+            .filter(function (pf) { return pf.label !== '' || pf.value !== ''; });
+
+          const colors = Array.from(document.querySelectorAll('.color-edit-row'))
+            .map(function (row) {
+              return {
+                part: row.querySelector('.cl-part').value.trim(),
+                hex: normalizeHex(row.querySelector('.cl-hex').value, row.querySelector('.cl-picker').value),
+                note: row.querySelector('.cl-note').value.trim()
+              };
+            })
+            .filter(function (cl) { return cl.part !== '' || cl.note !== ''; });
+
+          const stats = Array.from(document.querySelectorAll('.stat-edit-row'))
+            .map(function (row) {
+              const rawMax = row.querySelector('.st-max').value.trim();
+              const parsedMax = rawMax !== '' && Number(rawMax) > 0 ? Number(rawMax) : null;
+              return {
+                label: row.querySelector('.st-label').value.trim(),
+                value: Math.max(0, Number(row.querySelector('.st-value').value) || 0),
+                max: parsedMax
+              };
+            })
+            .filter(function (st) { return st.label !== ''; });
+
+          const skills = Array.from(document.querySelectorAll('.skill-edit-row'))
+            .map(function (row) {
+              return {
+                categoryId: row.querySelector('.sk-cat').value,
+                name: row.querySelector('.sk-name').value.trim(),
+                condition: row.querySelector('.sk-cond').value.trim(),
+                description: row.querySelector('.sk-desc').value.trim()
+              };
+            })
+            .filter(function (sk) { return sk.name !== '' || sk.description !== ''; });
+
+          const charData = {
+            id: id || ('char_' + Date.now()),
+            name: name,
+            kana: document.getElementById('form-kana').value.trim(),
+            memo: document.getElementById('form-memo').value.trim(),
+            images: editingImages.slice(),
+            profileFields: profileFields,
+            colors: colors,
+            stats: stats,
+            skills: skills
+          };
+
+          if (id) {
+            const idx = characters.findIndex(function (c) { return c.id === id; });
+            if (idx !== -1) characters[idx] = charData;
+            activeImageIndexByChar[id] = 0;
+            showToast('キャラクターを更新しました。');
+          } else {
+            characters.push(charData);
+            showToast('キャラクターを追加しました。');
+          }
+
+          saveCharacters();
+          updateAffiliationFilterOptions();
+          renderList();
+          closeModal();
+        });
+
+        // 削除確認モーダル
+        document.getElementById('btn-confirm-cancel').addEventListener('click', function () {
+          pendingDeleteId = null;
+          confirmModal.classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+          if (pendingDeleteId) {
+            characters = characters.filter(function (c) { return c.id !== pendingDeleteId; });
+            collapsedIds = collapsedIds.filter(function (id) { return id !== pendingDeleteId; });
+            delete activeImageIndexByChar[pendingDeleteId];
+            saveCharacters();
+            saveCollapsedState();
+            updateAffiliationFilterOptions();
+            renderList();
+            showToast('キャラクターを削除しました。');
+          }
+          pendingDeleteId = null;
+          confirmModal.classList.add('hidden');
+        });
+
+        // JSONエクスポート（テンプレート設定も同梱）
+        document.getElementById('btn-export').addEventListener('click', function () {
+          const payload = {
+            version: 5,
+            defaultStatMax: defaultStatMax,
+            categories: skillCategories,
+            template: fieldTemplate,
+            characters: characters
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'manga-characters-' + new Date().toISOString().slice(0, 10) + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSONファイルを出力しました。');
+        });
+
+        // JSONインポート（古いJSONはデフォルトテンプレートを補完）
+        document.getElementById('input-import').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              if (Array.isArray(imported)) {
+                characters = imported.map(normalizeCharacter);
+                fieldTemplate = cloneDeep(DEFAULT_TEMPLATE);
+                saveTemplate();
+              } else if (imported && Array.isArray(imported.characters)) {
+                characters = imported.characters.map(normalizeCharacter);
+                if (Array.isArray(imported.categories) && imported.categories.length > 0) {
+                  skillCategories = imported.categories;
+                  saveCategories();
+                }
+                if (imported.template && typeof imported.template === 'object') {
+                  fieldTemplate = normalizeTemplate(imported.template);
+                } else {
+                  fieldTemplate = cloneDeep(DEFAULT_TEMPLATE);
+                }
+                saveTemplate();
+                const impMax = Number(imported.defaultStatMax);
+                if (Number.isFinite(impMax) && impMax >= 1) {
+                  defaultStatMax = Math.round(impMax);
+                  defaultStatMaxInputEl.value = defaultStatMax;
+                  saveSettings();
+                }
+              } else {
+                throw new Error('Invalid format');
+              }
+              // 存在しないIDをcollapsedIdsから整理
+              const validIds = characters.map(function (c) { return c.id; });
+              collapsedIds = collapsedIds.filter(function (id) { return validIds.indexOf(id) !== -1; });
+              saveCollapsedState();
+              saveCharacters();
+              updateAffiliationFilterOptions();
+              renderCategoryLegend();
+              renderList();
+              showToast(characters.length + '件のデータを読み込みました。');
+            } catch (err) {
+              console.error(err);
+              showToast('JSONの読み込みに失敗しました。');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      // 初期化
+      function init() {
+        loadSettings();
+        defaultStatMaxInputEl.value = defaultStatMax;
+        loadTemplate();
+        loadCategories();
+        loadCharacters();
+        loadCollapsedState();
+        updateAffiliationFilterOptions();
+        renderCategoryLegend();
+        renderList();
+
+        const now = new Date();
+        document.getElementById('print-date').textContent =
+          '出力日: ' + now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+
+        bindEvents();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
